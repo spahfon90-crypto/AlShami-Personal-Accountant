@@ -909,17 +909,21 @@
             return net;
         }
 
+        // A transaction that owns a sub-account represents its opening balance.
+        // The main list must show the remaining cumulative balance, not the raw
+        // sum of child movements. Example: 1100 - 500 - 600 = 0.
         function getTxEffectiveAmount(tx) {
             if (tx && Array.isArray(tx.subTransactions) && tx.subTransactions.length > 0) {
-                return Math.abs(getTxSubNet(tx));
+                const openingBalance = Number(tx.amount) || 0;
+                return Math.abs(openingBalance + getTxSubNet(tx));
             }
             return Number(tx.amount) || 0;
         }
 
         function getTxEffectiveType(tx) {
             if (tx && Array.isArray(tx.subTransactions) && tx.subTransactions.length > 0) {
-                const net = getTxSubNet(tx);
-                return net >= 0 ? 'in' : 'out';
+                const openingBalance = Number(tx.amount) || 0;
+                return (openingBalance + getTxSubNet(tx)) >= 0 ? 'in' : 'out';
             }
             return tx.type;
         }
@@ -1300,6 +1304,29 @@
             }
         });
 
+        // Native Android device Back button (Capacitor App plugin).
+        // On inner screens, return to the previous logical screen; on the home screen, exit.
+        window.addEventListener('DOMContentLoaded', function() {
+            const cap = window.Capacitor;
+            if (!cap) return;
+            let appPlugin = cap.Plugins && cap.Plugins.App ? cap.Plugins.App : null;
+            if (!appPlugin && typeof cap.registerPlugin === 'function') {
+                try { appPlugin = cap.registerPlugin('App'); } catch (e) {}
+            }
+            if (!appPlugin || typeof appPlugin.addListener !== 'function') return;
+
+            appPlugin.addListener('backButton', function() {
+                const handled = handleBackNavigation();
+                if (!handled) {
+                    // At the main screen (or lock screen), the device Back button exits the app.
+                    persistUiState(getCurrentActiveScreenId());
+                    if (typeof appPlugin.exitApp === 'function') {
+                        appPlugin.exitApp();
+                    }
+                }
+            });
+        });
+
         window.addEventListener('popstate', function() {
             const handled = handleBackNavigation();
             window.history.pushState({ _appStep: Date.now() }, '');
@@ -1572,7 +1599,7 @@
             [...enriched].reverse().forEach(tx => {
                 const opColorClass = tx.effectiveType === 'in' ? 'text-green' : 'text-red';
                 const balColorClass = tx.cumulative >= 0 ? 'bal-pos' : 'bal-neg';
-                const signedAmountText = tx.effectiveType === 'in' ? `+${tx.effectiveAmount}` : `-${tx.effectiveAmount}`;
+                const signedAmountText = tx.effectiveAmount === 0 ? '0' : (tx.effectiveType === 'in' ? `+${tx.effectiveAmount}` : `-${tx.effectiveAmount}`);
                 const card = document.createElement('div');
                 card.className = 'tx-card';
                 card.innerHTML = `
@@ -1820,12 +1847,13 @@
             let running = 0;
             filtered.forEach((tx, idx) => {
                 const val = getTxEffectiveAmount(tx);
+                const effectiveType = getTxEffectiveType(tx);
                 if (filterMovement === 'in' || filterMovement === 'out') {
                     running += val;
                 } else {
-                    running += (tx.type === 'in' ? val : -val);
+                    running += (effectiveType === 'in' ? val : -val);
                 }
-                const typeName = tx.type === 'in' ? 'وارد (له)' : 'منصرف (عليه)';
+                const typeName = effectiveType === 'in' ? 'وارد (له)' : 'منصرف (عليه)';
                 rows.push([idx + 1, tx.desc || '', typeName, val, tx.date || '', tx.category || '', running]);
             });
 
