@@ -1,1 +1,95 @@
 
+name: Build Personal Accountant APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Prepare project
+        run: |
+          set -e
+          mkdir -p www
+          cp index.html www/index.html
+
+          if [ -f icon.png ]; then
+            cp icon.png www/icon.png
+          fi
+
+          npm init -y
+
+          npm install @capacitor/core@6 \
+            @capacitor/cli@6 \
+            @capacitor/android@6 \
+            @capacitor/filesystem@6
+
+      - name: Initialize Android
+        run: |
+          npx cap init "المحاسب الشخصي" \
+            "com.alshami.personalaccountant" \
+            --web-dir=www
+
+          npx cap add android
+
+      - name: Set application icon
+        run: |
+          if [ -f icon.png ]; then
+            python3 -m pip install pillow
+
+            python3 - <<'PY'
+          from PIL import Image
+          import os
+
+          img = Image.open("icon.png").convert("RGBA")
+
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192
+          }
+
+          for folder, size in sizes.items():
+              path = f"android/app/src/main/res/{folder}"
+              os.makedirs(path, exist_ok=True)
+              resized = img.resize((size, size))
+              resized.save(f"{path}/ic_launcher.png")
+              resized.save(f"{path}/ic_launcher_round.png")
+          PY
+          fi
+
+      - name: Sync Android
+        run: npx cap sync android
+
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: alshami-personal-accountant-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
