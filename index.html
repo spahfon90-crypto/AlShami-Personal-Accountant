@@ -1024,16 +1024,18 @@
             const parentTx = acc.transactions.find(t => t.id === activeSubParentId);
             if (!parentTx) return;
 
-            const subs = parentTx.subTransactions || [];
+            const baseAmount = Number(parentTx.amount) || 0;
+            const subs = Array.isArray(parentTx.subTransactions) ? parentTx.subTransactions : [];
             const inTotal = subs.filter(s => s.type === 'in').reduce((a, b) => a + (Number(b.amount) || 0), 0);
             const outTotal = subs.filter(s => s.type === 'out').reduce((a, b) => a + (Number(b.amount) || 0), 0);
-            const subBalance = subs.length > 0 ? getTxSubAccountBalance(parentTx) : (Number(parentTx.amount) || 0);
+            // The main transaction is the opening balance of its sub-account.
+            const subBalance = baseAmount + getTxSubAccountBalance(parentTx);
 
             document.getElementById('sub-screen-header-title').innerText = `فرعي: ${parentTx.desc || 'حساب فرعي'}`;
             document.getElementById('sub-parent-desc').innerText = parentTx.desc || 'حساب فرعي';
-            document.getElementById('sub-parent-type-badge').innerText = parentTx.category;
+            document.getElementById('sub-parent-type-badge').innerText = parentTx.category || 'عام';
 
-            document.getElementById('sub-in-amount').innerText = `+${inTotal}`;
+            document.getElementById('sub-in-amount').innerText = inTotal > 0 ? `+${inTotal}` : '0';
             document.getElementById('sub-out-amount').innerText = outTotal > 0 ? `-${outTotal}` : '0';
 
             const finalEl = document.getElementById('sub-final-amount');
@@ -1042,22 +1044,20 @@
 
             const filteredSubs = subs.filter(s => subFilterMovement === 'ALL' || s.type === subFilterMovement);
 
-            let running = 0;
-            const enriched = filteredSubs.map((s, idx) => {
+            // Calculate every movement balance from the main transaction's opening amount.
+            let running = baseAmount;
+            const balances = new Map();
+            subs.forEach(s => {
                 const val = Number(s.amount) || 0;
-                if (subFilterMovement === 'ALL') {
-                    running += (s.type === 'in' ? val : -val);
-                } else {
-                    running += val;
-                }
-                return { ...s, seq: idx + 1, cumulative: running };
+                running += (s.type === 'in' ? val : -val);
+                balances.set(s.id, running);
             });
 
             const sumLabel = document.getElementById('sub-summary-label');
             const sumVal = document.getElementById('sub-summary-value');
             if (subFilterMovement === 'in') {
                 sumLabel.innerText = 'مجموع الوارد الفرعي';
-                sumVal.innerText = `+${inTotal}`;
+                sumVal.innerText = inTotal > 0 ? `+${inTotal}` : '0';
                 sumVal.className = 'summary-amount text-green';
             } else if (subFilterMovement === 'out') {
                 sumLabel.innerText = 'مجموع المنصرف الفرعي';
@@ -1072,21 +1072,58 @@
             const listEl = document.getElementById('sub-transactions-list');
             listEl.innerHTML = '';
 
-            [...enriched].reverse().forEach(s => {
+            // Show the parent/main transaction first as the sub-account opening operation.
+            const openingCard = document.createElement('div');
+            openingCard.className = 'tx-card';
+            openingCard.style.border = '2px solid #1e7145';
+            openingCard.style.background = '#f0f8f2';
+            const openingTitle = document.createElement('div');
+            openingTitle.className = 'tx-row-1';
+            openingTitle.textContent = `العملية الرئيسية · ${parentTx.desc || 'رصيد افتتاحي'}`;
+            const openingDetails = document.createElement('div');
+            openingDetails.className = 'tx-row-2';
+            const openingAmount = document.createElement('span');
+            openingAmount.className = 'tx-col-amount text-green';
+            openingAmount.textContent = `+${baseAmount}`;
+            const openingDate = document.createElement('span');
+            openingDate.className = 'tx-col-date';
+            openingDate.textContent = parentTx.date || '';
+            const openingCategory = document.createElement('span');
+            openingCategory.className = 'tx-col-cat';
+            openingCategory.textContent = parentTx.category || 'عام';
+            const openingBalance = document.createElement('span');
+            openingBalance.className = 'tx-col-bal bal-pos';
+            openingBalance.textContent = String(baseAmount);
+            openingDetails.append(openingAmount, openingDate, openingCategory, openingBalance);
+            openingCard.append(openingTitle, openingDetails);
+            listEl.appendChild(openingCard);
+
+            [...filteredSubs].reverse().forEach(s => {
                 const opColorClass = s.type === 'in' ? 'text-green' : 'text-red';
-                const balColorClass = s.cumulative >= 0 ? 'bal-pos' : 'bal-neg';
+                const cumulative = balances.has(s.id) ? balances.get(s.id) : baseAmount;
+                const balColorClass = cumulative >= 0 ? 'bal-pos' : 'bal-neg';
                 const signedSubAmt = s.type === 'in' ? `+${s.amount}` : `-${s.amount}`;
                 const card = document.createElement('div');
                 card.className = 'tx-card';
-                card.innerHTML = `
-                    <div class="tx-row-1">${s.desc || (s.type === 'in' ? 'وارد فرعي (له)' : 'منصرف فرعي (عليه)')}</div>
-                    <div class="tx-row-2">
-                        <span class="tx-col-amount ${opColorClass}">${signedSubAmt}</span>
-                        <span class="tx-col-date">${s.date}</span>
-                        <span class="tx-col-cat">${s.category || parentTx.category}</span>
-                        <span class="tx-col-bal ${balColorClass}">${s.cumulative}</span>
-                    </div>
-                `;
+                const title = document.createElement('div');
+                title.className = 'tx-row-1';
+                title.textContent = s.desc || (s.type === 'in' ? 'وارد فرعي (له)' : 'منصرف فرعي (عليه)');
+                const details = document.createElement('div');
+                details.className = 'tx-row-2';
+                const amount = document.createElement('span');
+                amount.className = `tx-col-amount ${opColorClass}`;
+                amount.textContent = signedSubAmt;
+                const date = document.createElement('span');
+                date.className = 'tx-col-date';
+                date.textContent = s.date || '';
+                const category = document.createElement('span');
+                category.className = 'tx-col-cat';
+                category.textContent = s.category || parentTx.category || 'عام';
+                const balance = document.createElement('span');
+                balance.className = `tx-col-bal ${balColorClass}`;
+                balance.textContent = String(cumulative);
+                details.append(amount, date, category, balance);
+                card.append(title, details);
                 attachLongPressToCard(card, s.id, true);
                 listEl.appendChild(card);
             });
