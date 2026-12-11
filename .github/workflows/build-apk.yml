@@ -269,8 +269,18 @@ jobs:
 
           values = res / "values"
           values.mkdir(parents=True, exist_ok=True)
-          colors = values / "ic_launcher_colors.xml"
-          colors.write_text('<resources><color name="ic_launcher_background">#FFFFFF</color></resources>', encoding="utf-8")
+          # Capacitor already creates ic_launcher_background.xml during `cap add`.
+          # Update that single resource instead of creating a second resource
+          # with the same name (which makes Android resource merging fail).
+          background = values / "ic_launcher_background.xml"
+          background.write_text(
+              '<resources><color name="ic_launcher_background">#FFFFFF</color></resources>',
+              encoding="utf-8"
+          )
+          # Remove a duplicate left by older workflow revisions, if present.
+          duplicate = values / "ic_launcher_colors.xml"
+          if duplicate.exists():
+              duplicate.unlink()
           PY
           fi
 
