@@ -1304,42 +1304,88 @@
             }
         });
 
-        // Native Android device Back button (Capacitor App plugin).
-        // On inner screens, return to the previous logical screen; on the home screen, exit.
-        window.addEventListener('DOMContentLoaded', function() {
-            const cap = window.Capacitor;
-            if (!cap) return;
-            let appPlugin = cap.Plugins && cap.Plugins.App ? cap.Plugins.App : null;
-            if (!appPlugin && typeof cap.registerPlugin === 'function') {
-                try { appPlugin = cap.registerPlugin('App'); } catch (e) {}
-            }
-            if (!appPlugin || typeof appPlugin.addListener !== 'function') return;
+        // Android hardware Back button: navigate inside the app, then exit from Home.
+        // Keep the plugin reference available to the browser-history fallback as well.
+        var shamiNativeAppPlugin = null;
+        var shamiBackListenerInstalled = false;
 
-            appPlugin.addListener('backButton', function() {
-                const handled = handleBackNavigation();
-                if (!handled) {
-                    // At the main screen (or lock screen), the device Back button exits the app.
-                    persistUiState(getCurrentActiveScreenId());
-                    if (typeof appPlugin.exitApp === 'function') {
-                        appPlugin.exitApp();
-                    }
+        function getShamiNativeAppPlugin() {
+            if (shamiNativeAppPlugin) return shamiNativeAppPlugin;
+            const cap = window.Capacitor;
+            if (!cap) return null;
+            try {
+                if (cap.Plugins && cap.Plugins.App) {
+                    shamiNativeAppPlugin = cap.Plugins.App;
+                } else if (typeof cap.registerPlugin === 'function') {
+                    shamiNativeAppPlugin = cap.registerPlugin('App');
                 }
-            });
-        });
+            } catch (e) {
+                console.warn('تعذر تهيئة زر الرجوع الأصلي:', e);
+            }
+            return shamiNativeAppPlugin;
+        }
+
+        function exitShamiAndroidApp() {
+            persistUiState(getCurrentActiveScreenId());
+            const appPlugin = getShamiNativeAppPlugin();
+            if (appPlugin && typeof appPlugin.exitApp === 'function') {
+                try {
+                    const result = appPlugin.exitApp();
+                    if (result && typeof result.catch === 'function') {
+                        result.catch(err => console.warn('تعذر إغلاق التطبيق:', err));
+                    }
+                    return true;
+                } catch (e) {
+                    console.warn('تعذر إغلاق التطبيق:', e);
+                }
+            }
+            return false;
+        }
+
+        function onShamiDeviceBack() {
+            if (handleBackNavigation()) return;
+            // The home screen and lock screen are the app's exit points.
+            exitShamiAndroidApp();
+        }
+
+        function installShamiDeviceBackListener() {
+            if (shamiBackListenerInstalled) return;
+            const appPlugin = getShamiNativeAppPlugin();
+            if (!appPlugin || typeof appPlugin.addListener !== 'function') return;
+            try {
+                const registration = appPlugin.addListener('backButton', onShamiDeviceBack);
+                shamiBackListenerInstalled = true;
+                if (registration && typeof registration.catch === 'function') {
+                    registration.catch(err => {
+                        shamiBackListenerInstalled = false;
+                        console.warn('تعذر تسجيل زر الرجوع:', err);
+                    });
+                }
+            } catch (e) {
+                console.warn('تعذر تسجيل زر الرجوع:', e);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', installShamiDeviceBackListener);
+        window.addEventListener('load', installShamiDeviceBackListener);
 
         window.addEventListener('popstate', function() {
             const handled = handleBackNavigation();
+            // Re-arm browser history so Back continues to work on every screen.
             window.history.pushState({ _appStep: Date.now() }, '');
-            if (!handled && getCurrentActiveScreenId() === 'home-screen') {
-                persistUiState('home-screen');
+            if (!handled) {
+                const screenId = getCurrentActiveScreenId();
+                persistUiState(screenId);
+                if (screenId === 'home-screen' || screenId === 'lock-screen') {
+                    exitShamiAndroidApp();
+                }
             }
         });
 
+        // Compatibility fallback for Android WebView/Cordova-style back events.
         document.addEventListener('backbutton', function(e) {
-            const handled = handleBackNavigation();
-            if (handled && e && typeof e.preventDefault === 'function') {
-                e.preventDefault();
-            }
+            if (e && typeof e.preventDefault === 'function') e.preventDefault();
+            onShamiDeviceBack();
         }, false);
 
         document.addEventListener('visibilitychange', function() {
