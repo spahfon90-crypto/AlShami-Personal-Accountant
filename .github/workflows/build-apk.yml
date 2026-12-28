@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -307,11 +310,31 @@ jobs:
           PY
 
           npx cap sync android
+          python3 tools/prepare_android.py alshami-personal 2 1.1
           cd android
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease bundleRelease
 
+      - name: Verify signed release
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk dist/AlShami-Personal-Accountant-subaccount-v1.1.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab dist/AlShami-Personal-Accountant-subaccount-v1.1.aab
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort | tail -1)
+          "$APKSIGNER" verify --print-certs dist/*.apk
+          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | sort | tail -1)
+          "$AAPT" dump badging dist/*.apk | head -5
+          unzip -l dist/*.apk | grep -E "ic_launcher|index.html" | head -20
+          ls -lh dist play-store
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: alshami-personal-accountant-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: alshami-personal-accountant-release
+          path: |
+            dist/*.apk
+            dist/*.aab
+            play-store/*
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view v1.1-subaccount >/dev/null 2>&1 || gh release create v1.1-subaccount dist/*.apk dist/*.aab play-store/icon-512.png play-store/feature-graphic-1024x500.png play-store/listing-ar.md play-store/privacy-policy-ar.md play-store/play-console-checklist-ar.md --title "المحاسب الشخصي - نسخة الحساب الفرعي v1.1" --notes "APK وAAB موقّعان بمفتاح ثابت، زر وسلوك خروج: الرجوع للرئيسية ثم تأكيد الخروج. أصول Google Play مرفقة؛ لم يُنشر على المتجر."
