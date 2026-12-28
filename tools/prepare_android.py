@@ -10,7 +10,7 @@ s=re.sub(r"(compileSdk|targetSdk)(Version)?\s+\d+",r"\1\2 35",s)
 rel="../../signing/release.jks" if "android" in str(g) else "../signing/release.jks"
 sign="signingConfigs { release { storeFile file(\""+rel+"\"); storePassword \""+pw+"\"; keyAlias \""+alias+"\"; keyPassword \""+pw+"\" } }"
 if "signingConfigs" not in s: s=s.replace("buildTypes {",sign+"\n    buildTypes {",1)
-if "signingConfig signingConfigs.release" not in s: s=re.sub(r"(release\s*\{)",r"\1\n            signingConfig signingConfigs.release",s,count=1)
+s=re.sub(r"(buildTypes\s*\{\s*release\s*\{)",r"\1\n            signingConfig signingConfigs.release",s,count=1)
 g.write_text(s)
 for v in root.glob("android/variables.gradle"):
     t=v.read_text(); t=re.sub(r"(compileSdkVersion|targetSdkVersion)\s*=\s*\d+",r"\1 = 35",t); v.write_text(t)
