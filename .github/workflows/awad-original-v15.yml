@@ -89,9 +89,9 @@ jobs:
            b.close()
           print('TEST OK')
           PY
-      - name: Build APK fixed key icon.png
+      - uses: actions/setup-java@v4         with: {distribution: temurin, java-version: '17'}       - uses: actions/setup-node@v4         with: {node-version: '20'}       - name: Build APK fixed key icon.png
         run: |
-          python3 tools/prepare_android.py alshami-personal 6 1.5
+          mkdir -p www && cp index.html icon.png www/           npm init -y >/dev/null && npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7           npx cap init "المحاسب الشخصي" com.alshami.financial --web-dir=www           npx cap add android           python3 tools/prepare_android.py com.alshami.financial 6 1.5
           cp icon.png android/app/src/main/res/drawable-nodpi/icon.png
           cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon
           APK=$(find app/build/outputs/apk/release -name '*.apk' | head -1);cp "$APK" ../alshami-personal-v1.5.apk;ls -lh ../alshami-personal-v1.5.apk ../awad-v15-*.png
