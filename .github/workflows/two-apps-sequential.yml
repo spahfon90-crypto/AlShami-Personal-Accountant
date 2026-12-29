@@ -1,0 +1,214 @@
+name: Two apps sequential - fields first then Awad original
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install test tools
+        run: |
+          pip install -q playwright pillow
+          python -m playwright install --with-deps chromium
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+      - name: FIRST generate beautiful fields app and its icon
+        run: |
+          python3 - <<'PY'
+          import re,pathlib
+          from PIL import Image,ImageDraw
+          y=pathlib.Path('.github/workflows/awad-categories.yml').read_text(encoding='utf-8')
+          js=y.split("js = r'''")[1].split("'''")[0]
+          s=pathlib.Path('index.html').read_text(encoding='utf-8')
+          base=re.sub(r'<script>.*</script>','<script>'+js+'</script>',s,flags=re.S)
+          css='''<style>body{background:linear-gradient(160deg,#062a2e,#0b4f4a 45%,#e8f6f1)!important}header,.topbar{background:linear-gradient(135deg,#073b3a,#0e7c6b)!important;color:#fff!important;border-radius:0 0 26px 26px;box-shadow:0 10px 30px #0005}.summary{background:linear-gradient(135deg,#0e7c6b,#14b8a6)!important;color:#fff!important;border-radius:24px!important;box-shadow:0 14px 34px #0004}.summary .num{background:#ffffff22!important;color:#fff!important;border-radius:18px!important}.card{background:#fffffff2!important;border:2px solid #14b8a655!important;border-radius:24px!important;box-shadow:0 12px 28px #0003!important}.btn{border-radius:16px!important}.btn.gold{background:linear-gradient(135deg,#f59e0b,#facc15)!important;color:#422006!important}.tablewrap{border-radius:20px!important;overflow:hidden;box-shadow:0 12px 28px #0003}th{background:#0e7c6b!important;color:#fff!important}input,select{border-radius:16px!important;border:2px solid #14b8a666!important}.sheet{border-radius:28px 28px 0 0!important}.crumb{color:#ecfeff!important;font-weight:700}</style>'''
+          app=base.replace('alshami-accountant-v1','alshami-fields-v1').replace("let screen='home'","let screen='cats'")
+          app=app.replace('التصنيفات','المجالات').replace('التصنيف','المجال').replace('تصنيف','مجال').replace('المحاسب الشخصي','مجالات الشامي')
+          app=app.replace('</head>',css+'</head>')
+          pathlib.Path('apps').mkdir(exist_ok=True)
+          pathlib.Path('apps/fields.html').write_text(app,encoding='utf-8')
+          im=Image.new('RGBA',(1024,1024),(7,59,58,255));d=ImageDraw.Draw(im)
+          d.rounded_rectangle([70,70,954,954],radius=210,fill=(14,124,107,255))
+          for i,h in enumerate([300,470,650]):
+              x=250+i*190;d.rounded_rectangle([x,820-h,x+115,820],radius=45,fill=(250,204,21,255) if i==2 else (255,255,255,255))
+          d.line([(210,650),(430,500),(620,390),(830,230)],fill=(250,204,21,255),width=42)
+          for x,y in [(210,650),(430,500),(620,390),(830,230)]:d.ellipse([x-42,y-42,x+42,y+42],fill=(255,255,255,255))
+          im.save('icon-fields.png')
+          print('beautiful fields app ready',len(app))
+          PY
+      - name: FIRST test every button in beautiful fields app
+        env:
+          FILE: apps/fields.html
+          SHOT: fields-beautiful.png
+          MODE: fields
+        run: |
+          python3 - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import pathlib,os
+          log=[]
+          def ok(m):log.append('PASS '+m);print('PASS',m)
+          cat='مبيعات مجال' if os.environ['MODE']=='fields' else 'مبيعات اختبار'
+          first='مجال اختبار' if os.environ['MODE']=='fields' else 'تصنيف اختبار'
+          with sync_playwright() as pw:
+              b=pw.chromium.launch();pg=b.new_page(viewport={'width':412,'height':915},device_scale_factor=2)
+              errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+              pg.goto(pathlib.Path(os.environ['FILE']).resolve().as_uri());pg.evaluate('localStorage.clear();location.reload()');pg.wait_for_selector('#app .summary')
+              if os.environ['MODE']!='fields':pg.click('[data-act=cats]')
+              pg.click('#add');pg.fill('#fName',first);pg.click('[data-act=save-form]');assert first in pg.inner_text('#app');ok('add field/category')
+              pg.locator(f'[data-act=edit-cat][data-id="{first}"]').click();pg.fill('#fName',cat);pg.click('[data-act=save-form]');assert cat in pg.inner_text('#app');ok('edit field/category')
+              pg.click('[data-act=reports]');assert cat in pg.inner_text('table');ok('totals report opens');pg.click('#back')
+              pg.click('#add');pg.fill('#fName','عميل اختبار');pg.fill('#fPhone','0500');pg.click('[data-act=save-form]');assert 'عميل اختبار' in pg.inner_text('#app');ok('add client')
+              pg.click('[data-act=edit-client]');pg.fill('#fPhone','0555');pg.click('[data-act=save-form]');assert '0555' in pg.inner_text('#app');ok('edit client')
+              pg.fill('#search','عميل');assert 'عميل اختبار' in pg.inner_text('#app');pg.fill('#search','');ok('search')
+              pg.click('[data-act=open-client]');assert 'عملية رئيسية' in pg.inner_text('#add');ok('client opens operations')
+              pg.click('#add');pg.click('[data-act=seg-out]');pg.fill('#fAmount','1000');pg.select_option('#fCat',cat);pg.fill('#fNote','بضاعة رئيسية');pg.click('[data-act=save-form]');assert '1,000' in pg.inner_text('#app');ok('add main op with field/category')
+              pg.click('[data-act=open-op]');pg.click('[data-act=add-sub]');assert pg.get_attribute('#segIn','class')=='on';pg.fill('#fAmount','300');pg.select_option('#fCat','قبض');pg.fill('#fNote','دفع جزئي');pg.click('[data-act=save-form]');assert '700' in pg.inner_text('#app');ok('sub affects remaining 700')
+              if os.environ['MODE']!='fields':pg.screenshot(path=os.environ['SHOT'],full_page=True)
+              pg.click('[data-act=edit-sub]');pg.fill('#fAmount','400');pg.click('[data-act=save-form]');assert '600' in pg.inner_text('#app');ok('edit sub')
+              pg.click('[data-act=del-sub]');pg.click('[data-act=confirm-del]');assert '1,000' in pg.inner_text('#app');ok('delete sub')
+              pg.click('#add');pg.click('[data-act=seg-in]');pg.fill('#fAmount','300');pg.select_option('#fCat','قبض');pg.fill('#fNote','دفع جزئي');pg.click('[data-act=save-form]');assert '700' in pg.inner_text('#app');ok('re-add sub')
+              pg.click('[data-act=edit-op]');pg.fill('#fNote','بضاعة معدلة');pg.click('[data-act=save-form]');assert 'معدلة' in pg.inner_text('#app');ok('edit main')
+              pg.click('#back');pg.select_option('#catFilter','قبض');assert 'بضاعة' in pg.inner_text('#app');pg.select_option('#catFilter','شراء');assert 'لا توجد عمليات' in pg.inner_text('#app');pg.select_option('#catFilter','الكل');ok('filter by field/category')
+              pg.click('#back');assert '700' in pg.inner_text('#app');ok('balance affected')
+              pg.click('[data-act=reports]');t=pg.inner_text('table');assert cat in t and 'قبض' in t;ok('field/category totals')
+              if os.environ['MODE']=='fields':pg.screenshot(path=os.environ['SHOT'],full_page=True)
+              pg.select_option('#repFilter','قبض');assert cat not in pg.inner_text('table');pg.select_option('#repFilter','الكل');ok('report filter')
+              pg.click('[data-act=cats]');pg.locator(f'[data-act=del-cat][data-id="{cat}"]').click();pg.click('[data-act=confirm-del]');assert cat not in pg.inner_text('#app');ok('delete field/category')
+              pg.click('#back')
+              with pg.expect_download() as d:pg.click('#export')
+              d.value.save_as('backup-test.json');ok('export')
+              pg.set_input_files('#importFile','backup-test.json');pg.wait_for_timeout(500);assert 'عميل اختبار' in pg.inner_text('#app');ok('import')
+              pg.click('#add');pg.click('[data-act=close]');ok('cancel modal')
+              pg.click('[data-act=del-client]');pg.click('[data-act=confirm-del]');assert 'لا يوجد عملاء' in pg.inner_text('#app');ok('delete client')
+              assert not errs,errs;ok('no page errors');b.close()
+          pathlib.Path(os.environ['MODE']+'-test-log.txt').write_text('\n'.join(log),encoding='utf-8')
+          PY
+      - name: FIRST build beautiful fields APK with fixed key and release it
+        run: |
+          cp icon.png icon-awad-backup.png
+          cp icon-fields.png icon.png
+          rm -rf www android capacitor.config.ts capacitor.config.json package.json package-lock.json node_modules dist
+          mkdir -p www dist && cp apps/fields.html www/index.html
+          npm init -y >/dev/null
+          npm i -D @capacitor/cli@latest >/dev/null
+          npm i @capacitor/core @capacitor/android >/dev/null
+          npx cap init "مجالات الشامي" "com.alshami.fields" --web-dir=www
+          npx cap add android
+          python3 tools/prepare_android.py alshami-personal 1 1.0
+          (cd android && ./gradlew assembleRelease bundleRelease)
+          cp android/app/build/outputs/apk/release/app-release.apk AlShami-Fields-v1.0.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab AlShami-Fields-v1.0.aab
+          cp icon-awad-backup.png icon.png
+          git add apps/fields.html icon-fields.png
+          git diff --cached --quiet || git commit -m "Beautiful fields app v1.0"
+          git push
+          gh release create fields-v1.0 AlShami-Fields-v1.0.apk AlShami-Fields-v1.0.aab fields-beautiful.png icon-fields.png fields-test-log.txt --title "مجالات الشامي v1.0" --notes "البرنامج الجميل بالمجالات/التصنيفات: إضافة وتعديل وحذف مجال، اختيار مجال لكل حركة، تصفية بالمجال، تقارير إجمالي المجالات، عمليات رئيسية وفرعية. أيقونة icon-fields.png ومفتاح ثابت." || gh release upload fields-v1.0 AlShami-Fields-v1.0.apk AlShami-Fields-v1.0.aab fields-beautiful.png icon-fields.png fields-test-log.txt --clobber
+      - name: SECOND apply idea to Awad app with original design
+        run: |
+          python3 - <<'PY'
+          import re,pathlib
+          y=pathlib.Path('.github/workflows/awad-categories.yml').read_text(encoding='utf-8')
+          js=y.split("js = r'''")[1].split("'''")[0]
+          s=pathlib.Path('index.html').read_text(encoding='utf-8')
+          out=re.sub(r'<script>.*</script>','<script>'+js+'</script>',s,flags=re.S)
+          assert 'تقارير إجمالي التصنيفات' in out and 'اعتماد عملية فرعية' in out
+          pathlib.Path('index.html').write_text(out,encoding='utf-8')
+          p=pathlib.Path('.github/workflows/build-apk.yml');t=p.read_text(encoding='utf-8')
+          t=t.replace('alshami-personal 3 1.2','alshami-personal 4 1.3').replace('v1.2','v1.3')
+          p.write_text(t,encoding='utf-8')
+          print('Awad original design patched',len(out))
+          PY
+      - name: SECOND test every button in Awad original app
+        env:
+          FILE: index.html
+          SHOT: awad-original-sub.png
+          MODE: awad
+        run: |
+          python3 - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import pathlib,os
+          log=[]
+          def ok(m):log.append('PASS '+m);print('PASS',m)
+          cat='مبيعات اختبار';first='تصنيف اختبار'
+          with sync_playwright() as pw:
+              b=pw.chromium.launch();pg=b.new_page(viewport={'width':412,'height':915},device_scale_factor=2)
+              errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+              pg.goto(pathlib.Path(os.environ['FILE']).resolve().as_uri());pg.evaluate('localStorage.clear();location.reload()');pg.wait_for_selector('#app .summary')
+              pg.click('[data-act=cats]')
+              pg.click('#add');pg.fill('#fName',first);pg.click('[data-act=save-form]');assert first in pg.inner_text('#app');ok('add category')
+              pg.locator(f'[data-act=edit-cat][data-id="{first}"]').click();pg.fill('#fName',cat);pg.click('[data-act=save-form]');assert cat in pg.inner_text('#app');ok('edit category')
+              pg.click('[data-act=reports]');assert cat in pg.inner_text('table');ok('totals report opens');pg.click('#back')
+              pg.click('#add');pg.fill('#fName','عميل اختبار');pg.fill('#fPhone','0500');pg.click('[data-act=save-form]');assert 'عميل اختبار' in pg.inner_text('#app');ok('add client')
+              pg.click('[data-act=edit-client]');pg.fill('#fPhone','0555');pg.click('[data-act=save-form]');assert '0555' in pg.inner_text('#app');ok('edit client')
+              pg.fill('#search','عميل');assert 'عميل اختبار' in pg.inner_text('#app');pg.fill('#search','');ok('search')
+              pg.click('[data-act=open-client]');assert 'عملية رئيسية' in pg.inner_text('#add');ok('client opens operations')
+              pg.click('#add');pg.click('[data-act=seg-out]');pg.fill('#fAmount','1000');pg.select_option('#fCat',cat);pg.fill('#fNote','بضاعة رئيسية');pg.click('[data-act=save-form]');assert '1,000' in pg.inner_text('#app');ok('add main op with category')
+              pg.click('[data-act=open-op]');pg.click('[data-act=add-sub]');assert pg.get_attribute('#segIn','class')=='on';pg.fill('#fAmount','300');pg.select_option('#fCat','قبض');pg.fill('#fNote','دفع جزئي');pg.click('[data-act=save-form]');assert '700' in pg.inner_text('#app');ok('sub affects remaining 700')
+              pg.screenshot(path=os.environ['SHOT'],full_page=True)
+              pg.click('[data-act=edit-sub]');pg.fill('#fAmount','400');pg.click('[data-act=save-form]');assert '600' in pg.inner_text('#app');ok('edit sub')
+              pg.click('[data-act=del-sub]');pg.click('[data-act=confirm-del]');assert '1,000' in pg.inner_text('#app');ok('delete sub')
+              pg.click('#add');pg.click('[data-act=seg-in]');pg.fill('#fAmount','300');pg.select_option('#fCat','قبض');pg.fill('#fNote','دفع جزئي');pg.click('[data-act=save-form]');assert '700' in pg.inner_text('#app');ok('re-add sub')
+              pg.click('[data-act=edit-op]');pg.fill('#fNote','بضاعة معدلة');pg.click('[data-act=save-form]');assert 'معدلة' in pg.inner_text('#app');ok('edit main')
+              pg.click('#back');pg.select_option('#catFilter','قبض');assert 'بضاعة' in pg.inner_text('#app');pg.select_option('#catFilter','شراء');assert 'لا توجد عمليات' in pg.inner_text('#app');pg.select_option('#catFilter','الكل');ok('filter by category')
+              pg.click('#back');assert '700' in pg.inner_text('#app');ok('balance affected')
+              pg.click('[data-act=reports]');t=pg.inner_text('table');assert cat in t and 'قبض' in t;ok('category totals')
+              pg.select_option('#repFilter','قبض');assert cat not in pg.inner_text('table');pg.select_option('#repFilter','الكل');ok('report filter')
+              pg.click('[data-act=cats]');pg.locator(f'[data-act=del-cat][data-id="{cat}"]').click();pg.click('[data-act=confirm-del]');assert cat not in pg.inner_text('#app');ok('delete category')
+              pg.click('#back')
+              with pg.expect_download() as d:pg.click('#export')
+              d.value.save_as('backup-test.json');ok('export')
+              pg.set_input_files('#importFile','backup-test.json');pg.wait_for_timeout(500);assert 'عميل اختبار' in pg.inner_text('#app');ok('import')
+              pg.click('#add');pg.click('[data-act=close]');ok('cancel modal')
+              pg.click('[data-act=del-client]');pg.click('[data-act=confirm-del]');assert 'لا يوجد عملاء' in pg.inner_text('#app');ok('delete client')
+              assert not errs,errs;ok('no page errors');b.close()
+          pathlib.Path('awad-test-log.txt').write_text('\n'.join(log),encoding='utf-8')
+          PY
+      - name: SECOND build Awad APK with icon.png fixed key and release it
+        run: |
+          rm -rf www android capacitor.config.ts capacitor.config.json package.json package-lock.json node_modules dist
+          mkdir -p www dist && cp index.html www/index.html
+          npm init -y >/dev/null
+          npm i -D @capacitor/cli@latest >/dev/null
+          npm i @capacitor/core @capacitor/android >/dev/null
+          npx cap init "المحاسب الشخصي" "com.alshami.personalaccountant" --web-dir=www
+          npx cap add android
+          python3 tools/prepare_android.py alshami-personal 4 1.3
+          (cd android && ./gradlew assembleRelease bundleRelease)
+          cp android/app/build/outputs/apk/release/app-release.apk AlShami-Personal-Accountant-v1.3.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab AlShami-Personal-Accountant-v1.3.aab
+          git add index.html .github/workflows/build-apk.yml
+          git diff --cached --quiet || git commit -m "Awad original design with categories and sub-operations v1.3"
+          git push
+          gh release create v1.3 AlShami-Personal-Accountant-v1.3.apk AlShami-Personal-Accountant-v1.3.aab awad-original-sub.png icon.png awad-test-log.txt --title "المحاسب الشخصي v1.3" --notes "تطبيق عوض بتصميمه الأصلي: الضغط على العميل يدخل العمليات الرئيسية، الدخول إلى الرئيسية واعتماد فرعي يؤثر في المتبقي والرصيد، مع إدارة التصنيفات والتصفية وتقارير الإجمالي. أيقونة icon.png ومفتاح ثابت." || gh release upload v1.3 AlShami-Personal-Accountant-v1.3.apk AlShami-Personal-Accountant-v1.3.aab awad-original-sub.png icon.png awad-test-log.txt --clobber
+      - name: Verify fixed-key signing for both APKs
+        run: |
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort | tail -1)
+          "$APKSIGNER" verify --print-certs AlShami-Fields-v1.0.apk | tee fields-certs.txt
+          "$APKSIGNER" verify --print-certs AlShami-Personal-Accountant-v1.3.apk | tee awad-certs.txt
+          grep -o 'SHA-256 digest: [a-f0-9]*' fields-certs.txt | head -1 > f.txt
+          grep -o 'SHA-256 digest: [a-f0-9]*' awad-certs.txt | head -1 > a.txt
+          diff f.txt a.txt && echo SAME_FIXED_KEY
+          ls -lh *.apk *.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: two-apps-apks-and-pictures
+          path: |
+            AlShami-Fields-v1.0.apk
+            AlShami-Personal-Accountant-v1.3.apk
+            fields-beautiful.png
+            awad-original-sub.png
+            icon-fields.png
+            icon.png
+            fields-test-log.txt
+            awad-test-log.txt
