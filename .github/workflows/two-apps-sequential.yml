@@ -12,11 +12,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: '20'
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '17'
       - name: Install test tools
         run: |
           pip install -q playwright pillow
@@ -101,8 +101,8 @@ jobs:
           rm -rf www android capacitor.config.ts capacitor.config.json package.json package-lock.json node_modules dist
           mkdir -p www dist && cp apps/fields.html www/index.html
           npm init -y >/dev/null
-          npm i -D @capacitor/cli@latest >/dev/null
-          npm i @capacitor/core @capacitor/android >/dev/null
+          npm i -D @capacitor/cli@7.2.0 >/dev/null
+          npm i @capacitor/core@7.2.0 @capacitor/android@7.2.0 >/dev/null
           npx cap init "مجالات الشامي" "com.alshami.fields" --web-dir=www
           npx cap add android
           python3 tools/prepare_android.py alshami-personal 1 1.0
@@ -179,8 +179,8 @@ jobs:
           rm -rf www android capacitor.config.ts capacitor.config.json package.json package-lock.json node_modules dist
           mkdir -p www dist && cp index.html www/index.html
           npm init -y >/dev/null
-          npm i -D @capacitor/cli@latest >/dev/null
-          npm i @capacitor/core @capacitor/android >/dev/null
+          npm i -D @capacitor/cli@7.2.0 >/dev/null
+          npm i @capacitor/core@7.2.0 @capacitor/android@7.2.0 >/dev/null
           npx cap init "المحاسب الشخصي" "com.alshami.personalaccountant" --web-dir=www
           npx cap add android
           python3 tools/prepare_android.py alshami-personal 4 1.3
