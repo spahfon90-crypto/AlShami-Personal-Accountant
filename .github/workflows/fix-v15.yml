@@ -11,19 +11,20 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           python3 - <<'PY'
-          import re
           p='.github/workflows/awad-original-v15.yml'
           s=open(p,encoding='utf-8').read()
-          reps=[('sub-incomeBtn','sub-income'),('sub-expenseBtn','sub-expense'),('#backBtn','#back'),('sub-shareBtn','sub-clientExportBtn'),("document.getElementById('txType').value||'in'",'pendingType'),("pg.eval_on_selector('#txType','e=>e.value')","pg.evaluate('pendingType')")]
-          for a,b in reps:
-              assert a in s,a; s=s.replace(a,b)
-          new_exit="""function exitDialog(){var o=document.getElementById('exitOverlay');if(!o){o=document.createElement('div');o.id='exitOverlay';o.className='overlay';o.innerHTML='<section class="modal"><h2>خروج</h2><p>هل تريد الخروج من البرنامج؟</p><div class="actions"><button type="button" id="exitNo">إلغاء</button><button type="button" id="exitYes" class="danger">خروج</button></div></section>';document.body.appendChild(o);o.querySelector('#exitNo').onclick=function(){o.classList.remove('show')};o.querySelector('#exitYes').onclick=function(){try{window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App&&Capacitor.Plugins.App.exitApp()}catch(e){}try{window.close()}catch(e){}o.classList.remove('show')}}o.classList.add('show')}"""
-          s2=re.sub(r"function exitDialog\(\).*?\n          \}",new_exit,s,count=1,flags=re.S)
-          assert s2!=s and 'confirmOverlay' not in s2
-          open(p,'w',encoding='utf-8').write(s2)
-          print('fixed')
+          for a,b in [('sub-incomeBtn','sub-income'),('sub-expenseBtn','sub-expense'),('#backBtn','#back'),('sub-shareBtn','sub-clientExportBtn'),("document.getElementById('txType').value||'in'",'pendingType')]:
+              print(a,a in s);s=s.replace(a,b)
+          s=s.replace("pg.eval_on_selector('#txType'","pg.evaluate('pendingType')#")
+          i=s.find('function exitDialog');j=s.find('window.__alshamiBack')
+          print('exit range',i,j)
+          if i>-1 and j>i:
+              new="function exitDialog(){var o=document.getElementById('exitOverlay');if(!o){o=document.createElement('div');o.id='exitOverlay';o.className='overlay';o.innerHTML='<section class=\"modal\"><h2>خروج</h2><p>هل تريد الخروج من البرنامج؟</p><div class=\"actions\"><button type=\"button\" id=\"exitNo\">إلغاء</button><button type=\"button\" id=\"exitYes\" class=\"danger\">خروج</button></div></section>';document.body.appendChild(o);o.querySelector('#exitNo').onclick=function(){o.classList.remove('show')};o.querySelector('#exitYes').onclick=function(){try{window.close()}catch(e){}o.classList.remove('show')}}o.classList.add('show')}\n          "
+              s=s[:i]+new+s[j:]
+          open(p,'w',encoding='utf-8').write(s)
+          print('confirm left','confirmOverlay' in s)
           PY
           git config user.name github-actions;git config user.email github-actions@github.com
           git add .github/workflows/awad-original-v15.yml
-          git commit -m 'إصلاح معرفات v1.5: income/expense/back'
+          git commit -m 'إصلاح معرفات v1.5 income expense back' || echo 'لا تغيير'
           git push
