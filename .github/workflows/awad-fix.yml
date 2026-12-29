@@ -1,0 +1,117 @@
+name: Awad fix personal
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch and test
+        run: |
+          python3 - <<'PY'
+          import re,sys
+          p='index.html'; s=open(p,encoding='utf-8').read(); orig=s
+          def rep(pat,repl,n=1,flags=0):
+              global s
+              s2,c=re.subn(pat,repl,s,count=n,flags=flags)
+              print('REP',pat[:70],c)
+              if c==0: raise SystemExit('NOT FOUND: '+pat)
+              s=s2
+          for line in s.splitlines():
+              if any(k in line for k in ['cumulative','function handleBackNavigation','function exitApp','popstate']): print('CTX',line[:500])
+          rep(r"<script>\(function\(\)\{if\(window\.__shamiExitInstalled\).*?</script>\s*",'',1,re.S)
+          rep(r"function getTxEffectiveAmount\(tx\)\{[^\n]*\}\nfunction getTxEffectiveType\(tx\)\{[^\n]*\}",
+              "function getTxSignedBaseAmount(tx){return (tx.type==='in'?1:-1)*Math.abs(parseFloat(tx.amount)||0);}\n"
+              "function getTxEffectiveAmount(tx){const subs=tx.subTransactions||[];if(!subs.length)return Math.abs(parseFloat(tx.amount)||0);return Math.abs(getTxSignedBaseAmount(tx)+getSubNet(tx));}\n"
+              "function getTxEffectiveType(tx){const subs=tx.subTransactions||[];if(!subs.length)return tx.type;return (getTxSignedBaseAmount(tx)+getSubNet(tx))>=0?'in':'out';}")
+          rep(r"const baseAmount=parseFloat\(tx\.amount\)\|\|0;","const baseAmount=getTxSignedBaseAmount(tx);")
+          rep(r"\+\$\{formatNum\(baseAmount\)\}","${baseAmount>=0?'+':'−'}${formatNum(Math.abs(baseAmount))}")
+          i=s.find('الرصيد الافتتاحي'); assert i>0
+          j=s.find('sub-tx-amount in',i); assert j>0
+          s=s[:j]+"sub-tx-amount ${baseAmount>=0?'in':'out'}"+s[j+len('sub-tx-amount in'):]
+          rep(r"const opening=parseFloat\(tx\.amount\)\|\|0;","const opening=getTxSignedBaseAmount(tx);")
+          rep(r"'وارد \(له\)',opening","(opening>=0?'وارد (له)':'منصرف (عليه)'),Math.abs(opening)")
+          rep(r"const matchType=filterType==='all'\|\|tx\.type===filterType;","const matchType=filterType==='all'||getTxEffectiveType(tx)===filterType;")
+          rep(r"(<form id=\"txForm\">)",r"\1<div class=\"form-group\" id=\"txTypeGroup\" style=\"display:none\"><label>نوع العملية</label><div class=\"split-btns\"><button type=\"button\" class=\"split-btn in\" id=\"txTypeIn\" onclick=\"setTxEditType('in')\">وارد (له)</button><button type=\"button\" class=\"split-btn out\" id=\"txTypeOut\" onclick=\"setTxEditType('out')\">منصرف (عليه)</button></div></div>")
+          rep(r"function openTxForm\(","function syncTxTypeToggle(){const g=document.getElementById('txTypeGroup');if(g)g.style.display=editingTxId?'block':'none';const bi=document.getElementById('txTypeIn'),bo=document.getElementById('txTypeOut');if(bi)bi.classList.toggle('active',currentTxType==='in');if(bo)bo.classList.toggle('active',currentTxType==='out');}\nfunction setTxEditType(type){currentTxType=type;syncTxTypeToggle();document.getElementById('txFormTitle').textContent=editingTxId?'تعديل العملية':(type==='in'?'إضافة وارد (له)':'إضافة منصرف (عليه)');}\nfunction openTxForm(")
+          lines=s.split('\n')
+          for idx,l in enumerate(lines):
+              if l.startswith('function openTxForm('):
+                  assert "showScreen('txFormScreen')" in l, l[:300]
+                  lines[idx]=l.replace("showScreen('txFormScreen')","syncTxTypeToggle();showScreen('txFormScreen')",1); break
+          else: raise SystemExit('openTxForm line not found')
+          s='\n'.join(lines)
+          rep(r"</body>",'<div class="modal-overlay" id="exitModal"><div class="modal-card"><div class="modal-title">هل تريد الخروج؟</div><p style="color:var(--text-secondary);margin:8px 0 4px">سيتم إغلاق البرنامج، وبياناتك محفوظة.</p><div class="modal-actions"><button class="btn btn-secondary" onclick="closeExitDialog()">إلغاء</button><button class="btn btn-primary" onclick="confirmExitApp()">خروج</button></div></div></div></body>')
+          rep(r"function exitApp\(\)\{[^\n]*\}",
+              "function showExitDialog(){document.getElementById('exitModal').classList.add('active');}\n"
+              "function closeExitDialog(){document.getElementById('exitModal').classList.remove('active');}\n"
+              "function confirmExitApp(){closeExitDialog();try{if(window.AndroidExit&&AndroidExit.exitApp){AndroidExit.exitApp();return;}}catch(e){}try{const Cap=window.Capacitor;if(Cap&&Cap.Plugins&&Cap.Plugins.App&&Cap.Plugins.App.exitApp){Cap.Plugins.App.exitApp();return;}}catch(e){}showToast('تم حفظ بياناتك');}\n"
+              "function exitApp(){closeMenu();showExitDialog();}")
+          rep(r"function handleBackNavigation\(\)\{[^\n]*\}",
+              "function handleBackNavigation(){const em=document.getElementById('exitModal');if(em&&em.classList.contains('active')){closeExitDialog();return true;}"
+              "const openModal=document.querySelector('.modal-overlay.active');if(openModal){openModal.classList.remove('active');return true;}"
+              "const menu=document.getElementById('sideMenu');if(menu&&menu.classList.contains('open')){closeMenu();return true;}"
+              "if(document.getElementById('txFormScreen').classList.contains('active')||document.getElementById('subScreen').classList.contains('active')){showScreen('txListScreen');renderTransactions();return true;}"
+              "if(document.getElementById('txListScreen').classList.contains('active')){showScreen('homeScreen');renderHome();return true;}"
+              "if(document.getElementById('homeScreen').classList.contains('active')||document.getElementById('lockScreen').classList.contains('active')){showExitDialog();return true;}"
+              "showScreen('homeScreen');renderHome();return true;}")
+          rep(r"window\.addEventListener\('popstate',function\(\)\{[^\n]*\}\);",
+              "window.addEventListener('popstate',function(){handleBackNavigation();history.pushState({shamiBack:true},'',location.href);});")
+          s=s.replace('الإصدار 1.1','الإصدار 1.2').replace('v1.1','v1.2')
+          assert 'shamiExitBtn' not in s and 'هل تريد الخروج؟' in s and 'txTypeGroup' in s
+          open(p,'w',encoding='utf-8').write(s)
+          w='.github/workflows/build-apk.yml'; t=open(w,encoding='utf-8').read()
+          t=t.replace('VERSION_CODE: "2"','VERSION_CODE: "3"').replace('VERSION_NAME: "1.1"','VERSION_NAME: "1.2"').replace('v1.1','v1.2').replace('-1.1.','-1.2.')
+          t=t.replace('## المحاسب الشخصي - الشامي v1.2','## المحاسب الشخصي - الشامي v1.2\n\n- إصلاح إشارة عليه/له والرصيد للحساب الفرعي من جذورها.\n- تبديل نوع العملية (وارد/منصرف) عند التعديل مع انعكاس فوري على عليه/له والرصيد.\n- إزالة شاشة الخروج البيضاء والزر العائم، والخروج بحوار واضح بنفس تصميم البرنامج.\n- الرجوع: العمليات ثم الواجهة ثم حوار هل تريد الخروج؟')
+          assert '1.2' in t and 'VERSION_CODE: "3"' in t
+          open(w,'w',encoding='utf-8').write(t)
+          print('PATCH OK',len(orig),len(s))
+          PY
+          mkdir -p /tmp/tp && cd /tmp/tp && npm init -y >/dev/null && npm i jsdom --no-audit --no-fund >/dev/null && cd "$GITHUB_WORKSPACE"
+          cat > /tmp/test.js <<'JS'
+          const fs=require('fs');const {JSDOM}=require('/tmp/tp/node_modules/jsdom');
+          const html=fs.readFileSync('index.html','utf8');
+          const dom=new JSDOM(html,{url:'https://localhost/',runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){w.alert=()=>{};w.confirm=()=>true;w.URL.createObjectURL=()=>'blob:x';w.HTMLCanvasElement.prototype.getContext=()=>new Proxy({},{get:(t,k)=>k==='canvas'?{}:(()=>{}),set:()=>true});}});
+          const w=dom.window,d=w.document;const ev=x=>w.eval(x);
+          const assert=(c,m)=>{if(!c)throw new Error('FAIL '+m);console.log('OK',m)};
+          const submit=id=>d.getElementById(id).dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+          setTimeout(()=>{try{
+            ev("openAccountForm()");d.getElementById('accName').value='عوض';submit('accountForm');
+            const accId=ev('appData.accounts[0].id');ev(`openAccount('${accId}')`);
+            ev("openTxForm('out')");assert(d.getElementById('txTypeGroup').style.display==='none','toggle hidden on add');
+            d.getElementById('txAmount').value='1000';d.getElementById('txDesc').value='عملية اختبار';submit('txForm');
+            const txId=ev('appData.accounts[0].transactions[0].id');
+            assert(ev('getAccountBalance(appData.accounts[0])')===-1000,'out tx عليه -1000');
+            ev(`openSubScreen('${txId}')`);ev("openSubForm('in')");d.getElementById('subAmount').value='100';d.getElementById('subDesc').value='فرعي وارد';submit('subForm');
+            assert(ev('getTxEffectiveType(appData.accounts[0].transactions[0])')==='out','sub stays عليه not له');
+            assert(ev('getTxEffectiveAmount(appData.accounts[0].transactions[0])')===900,'effective 900');
+            assert(ev('getAccountBalance(appData.accounts[0])')===-900,'balance -900 عليه');
+            assert(d.getElementById('subBalance').textContent.includes('عليه'),'sub screen عليه '+d.getElementById('subBalance').textContent);
+            ev(`openTxForm('out','${txId}')`);assert(d.getElementById('txTypeGroup').style.display!=='none','toggle visible on edit');
+            d.getElementById('txTypeIn').click();assert(ev('currentTxType')==='in','toggled وارد');submit('txForm');
+            assert(ev('getAccountBalance(appData.accounts[0])')===1100,'after toggle +1100 له');
+            assert(ev('getTxEffectiveType(appData.accounts[0].transactions[0])')==='in','after toggle له');
+            ev(`openTxForm('in','${txId}')`);d.getElementById('txTypeOut').click();submit('txForm');
+            assert(ev('getAccountBalance(appData.accounts[0])')===-900,'toggle back عليه -900');
+            ev(`openSubScreen('${txId}')`);ev('handleBackNavigation()');
+            assert(d.getElementById('txListScreen').classList.contains('active'),'back العمليات');
+            ev('handleBackNavigation()');assert(d.getElementById('homeScreen').classList.contains('active'),'back الواجهة');
+            ev('handleBackNavigation()');assert(d.getElementById('exitModal').classList.contains('active'),'back exit dialog');
+            assert(d.getElementById('exitModal').textContent.includes('هل تريد الخروج؟'),'dialog text');
+            ev('closeExitDialog()');ev('exitApp()');assert(d.getElementById('exitModal').classList.contains('active'),'exit dialog no white');
+            w.AndroidExit={exitApp:()=>{w.__exited=true}};ev('confirmExitApp()');assert(w.__exited===true,'confirm native exit');
+            assert(!d.getElementById('shamiExitBtn'),'no floating button');
+            console.log('ALL TESTS PASS');
+          }catch(e){console.error(e);process.exit(1)}},800);
+          JS
+          node /tmp/test.js
+      - name: Commit fix
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm .github/workflows/awad-fix.yml
+          git add index.html .github/workflows/build-apk.yml .github/workflows/awad-fix.yml
+          git commit -m "إصلاح ملاحظات عوض v1.2"
+          git push
