@@ -1,0 +1,137 @@
+name: Awad original design v1.4
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/awad-v14.yml']
+permissions:
+  contents: write
+jobs:
+  awad:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '20'}
+      - name: Patch Awad files (alah/lah, back-to-exit, v1.4)
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          reps=[
+           ("'الرصيد','عليه','له'", "'له','عليه','الرصيد'"),
+           ("'الصافي','عليه','له'", "'له','عليه','الصافي'"),
+           ("<div><span>عليه</span><b class=pos>${fmt(t.lah)}</b></div><div><span>له</span><b class=neg>${fmt(t.alayh)}</b></div>", "<div><span>عليه</span><b class=neg>${fmt(t.alayh)}</b></div><div><span>له</span><b class=pos>${fmt(t.lah)}</b></div>"),
+           ("o.type==='in'?'المتبقي':'عليه','الأصلي '", "'الأصل '",),
+           ("$('back').onclick=()=>{if(screen==='subs')screen='ops';else if(screen==='ops'||screen==='cats'||screen==='reports'){screen='home';q=''}render()};", "window.__alshamiBack=()=>{if($('sheet').classList.contains('show')){closeSheet();return 'sheet'}if(screen==='subs'){screen='ops';render();return 'ops'}if(screen==='ops'||screen==='cats'||screen==='reports'){screen='home';q='';render();return 'home'}return 'exit'};$('back').onclick=()=>{if(window.__alshamiBack()==='exit'&&window.AndroidExit)AndroidExit.exit()};"),
+           ("v1.3","v1.4"),
+          ]
+          for fn in ['index.html','.github/workflows/awad-categories.yml']:
+            p=pathlib.Path(fn); s=p.read_text()
+            for a,b in reps:
+              if a in s: s=s.replace(a,b)
+              elif b not in s: raise SystemExit(f'missing in {fn}: {a[:60]}')
+            p.write_text(s); print('patched',fn)
+          p=pathlib.Path('tools/exit.java.txt'); s=p.read_text()
+          s=s.replace('if (v == null || !v.contains("home"))','if (v == null || v.contains("exit"))')
+          assert 'v.contains("exit")' in s; p.write_text(s)
+          p=pathlib.Path('.github/workflows/build-apk.yml'); s=p.read_text()
+          s=s.replace('alshami-personal 4 1.3','alshami-personal 5 1.4').replace('v1.3','v1.4')
+          p.write_text(s)
+          assert pathlib.Path('icon.png').stat().st_size>1000
+          assert pathlib.Path('signing/release.jks').exists()
+          print('icon.png + fixed signing key present')
+          PY
+      - name: Full test + screenshot
+        run: |
+          pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null 2>&1
+          python3 - <<'PY' | tee awad-test.log
+          from playwright.sync_api import sync_playwright
+          import pathlib
+          url=pathlib.Path('index.html').resolve().as_uri()
+          with sync_playwright() as pw:
+            b=pw.chromium.launch(); pg=b.new_page(viewport={'width':412,'height':915})
+            errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
+            pg.goto(url); pg.wait_for_timeout(400)
+            assert 'المحاسب الشخصي' in pg.inner_text('body') and 'v1.4' in pg.inner_text('body')
+            # client then main operations
+            pg.click('[data-act=add-client]'); pg.wait_for_timeout(300)
+            ins=pg.locator('#sheet input'); ins.nth(0).fill('عميل عوض'); ins.nth(1).fill('0500000000')
+            pg.click('#save'); pg.wait_for_timeout(300)
+            assert 'عميل عوض' in pg.inner_text('#app')
+            # main operation: out (red) 1000 with field/cat + date
+            pg.click('[data-act=add-op]'); pg.wait_for_timeout(300)
+            pg.click('#seg button[data-v=out]'); pg.fill('#famt','1000')
+            pg.select_option('#fcat',index=2); pg.fill('#fnote','عملية رئيسية'); pg.fill('#fdate','2026-12-20')
+            pg.click('#save'); pg.wait_for_timeout(300)
+            t=pg.inner_text('#app'); print('OPS:',t.replace(chr(10),' | '))
+            s=pg.inner_text('.sum'); print('SUMMARY:',s.replace(chr(10),' | '))
+            assert s.index('له')<s.index('عليه')<s.index('الرصيد'), 'summary order lah/alayh/balance'
+            assert '1,000' in t and '2026-12-20' in t
+            # enter main, sub approval affects it; field inside sub
+            pg.click('[data-act=open-op]'); pg.wait_for_timeout(300)
+            pg.click('[data-act=add-sub]'); pg.wait_for_timeout(300)
+            pg.click('#seg button[data-v=in]'); pg.fill('#famt','400')
+            pg.select_option('#fcat',label='قبض'); pg.fill('#fnote','اعتماد فرعي'); pg.fill('#fdate','2026-12-21')
+            pg.click('#save'); pg.wait_for_timeout(300)
+            t=pg.inner_text('#app'); print('SUBS:',t.replace(chr(10),' | '))
+            assert '600' in t and 'قبض' in t and 'المتبقي عليه' in t
+            # edit sub: amount+date+type out then back in
+            pg.click('[data-act=edit-sub]'); pg.wait_for_timeout(300)
+            pg.click('#seg button[data-v=out]'); pg.fill('#famt','500'); pg.fill('#fdate','2026-12-22'); pg.click('#save'); pg.wait_for_timeout(300)
+            assert '1,500' in pg.inner_text('#app'), pg.inner_text('#app')
+            pg.click('[data-act=edit-sub]'); pg.wait_for_timeout(300)
+            pg.click('#seg button[data-v=in]'); pg.click('#save'); pg.wait_for_timeout(300)
+            assert '500' in pg.inner_text('#app')
+            pg.screenshot(path='awad-v14.png')
+            # back: subs -> operations -> home -> exit dialog signal
+            assert pg.evaluate('window.__alshamiBack()')=='ops'
+            assert 'عملية رئيسية' in pg.inner_text('#app')
+            # edit red main: type to in, date, field
+            pg.click('[data-act=edit-op]'); pg.wait_for_timeout(300)
+            pg.click('#seg button[data-v=in]'); pg.fill('#fdate','2026-12-23'); pg.click('#save'); pg.wait_for_timeout(300)
+            t=pg.inner_text('#app'); print('OPS2:',t.replace(chr(10),' | '))
+            assert '1,500' in t and '2026-12-23' in t
+            s=pg.inner_text('.sum'); assert s.index('له')<s.index('عليه')
+            assert pg.evaluate('window.__alshamiBack()')=='home'
+            assert 'عميل عوض' in pg.inner_text('#app')
+            # client card alayh/lah correct: lah=1500 under له
+            assert '1,500' in pg.inner_text('#app')
+            assert pg.evaluate('window.__alshamiBack()')=='exit'
+            pg.screenshot(path='awad-v14-home.png')
+            assert not errs, errs
+            b.close()
+          print('FULL TEST PASSED v1.4')
+          PY
+      - name: Commit patched Awad files
+        run: |
+          git config user.name github-actions; git config user.email actions@github.com
+          git add index.html .github/workflows/awad-categories.yml .github/workflows/build-apk.yml tools/exit.java.txt
+          git diff --cached --quiet || git commit -m 'Awad original design v1.4: alayh/lah fixed, back to operations then home then exit dialog'
+          git push
+      - name: Build APK+AAB (icon.png, fixed key)
+        run: |
+          npm init -y >/dev/null; npm i -D @capacitor/cli @capacitor/core @capacitor/android >/dev/null
+          npx cap init 'المحاسب الشخصي' com.alshami.personal --web-dir=. >/dev/null; npx cap add android >/dev/null
+          python3 tools/prepare_android.py 'com.alshami.personal' 'المحاسب الشخصي' alshami-personal 5 1.4
+          cd android && ./gradlew assembleRelease bundleRelease --no-daemon -q && cd ..
+          cp android/app/build/outputs/apk/release/app-release.apk 'المحاسب-الشخصي-v1.4.apk'
+          cp android/app/build/outputs/bundle/release/app-release.aab 'المحاسب-الشخصي-v1.4.aab'
+          unzip -l 'المحاسب-الشخصي-v1.4.apk' | grep -iE 'ic_launcher|icon' | head
+          APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
+          $APKSIGNER verify --print-certs 'المحاسب-الشخصي-v1.4.apk' | tee awad-cert.txt
+          ls -lh *.apk *.aab *.png
+      - name: Release v1.4
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          gh release create v1.4 'المحاسب-الشخصي-v1.4.apk' 'المحاسب-الشخصي-v1.4.aab' awad-v14.png awad-v14-home.png icon.png awad-test.log awad-cert.txt --title 'المحاسب الشخصي v1.4 - عوض' --notes 'عميل ثم عمليات رئيسية، دخول الرئيسية واعتماد فرعي يؤثر فيها، المجال داخل الرئيسية والفرعية، عليه/له صحيح، تعديل الأحمر والتاريخ ووارد/منصرف، رجوع للعمليات ثم الواجهة ثم حوار الخروج، icon.png ومفتاح ثابت، اختبار كامل ناجح.' || gh release upload v1.4 'المحاسب-الشخصي-v1.4.apk' 'المحاسب-الشخصي-v1.4.aab' awad-v14.png awad-v14-home.png icon.png awad-test.log awad-cert.txt --clobber
+      - uses: actions/upload-artifact@v4
+        with:
+          name: awad-v14
+          path: |
+            المحاسب-الشخصي-v1.4.apk
+            المحاسب-الشخصي-v1.4.aab
+            awad-v14.png
+            awad-v14-home.png
+            icon.png
+            awad-test.log
