@@ -1,0 +1,16 @@
+original-extract/AndroidManifest.xml
+original-extract/apk-list.txt
+original-extract/assets/drawer-logo.webp
+original-extract/assets/index.html
+original-extract/files.txt
+original-extract/res/mipmap-hdpi/ic_launcher.png
+original-extract/res/mipmap-hdpi/ic_launcher_round.png
+original-extract/res/mipmap-mdpi/ic_launcher.png
+original-extract/res/mipmap-mdpi/ic_launcher_round.png
+original-extract/res/mipmap-xhdpi/ic_launcher.png
+original-extract/res/mipmap-xhdpi/ic_launcher_round.png
+original-extract/res/mipmap-xxhdpi/ic_launcher.png
+original-extract/res/mipmap-xxhdpi/ic_launcher_round.png
+original-extract/res/mipmap-xxxhdpi/ic_launcher.png
+original-extract/res/mipmap-xxxhdpi/ic_launcher_round.png
+original-extract/res/values/public.xml

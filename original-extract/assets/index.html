@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>الشامي للمحاسبة المالية</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22%3E%3Crect width=%22128%22 height=%22128%22 rx=%2228%22 fill=%22%230b7544%22/%3E%3Cpath d=%22M25 36h78v12H25zm0 23h78v12H25zm0 23h48v12H25z%22 fill=%22white%22/%3E%3Ccircle cx=%2290%22 cy=%2288%22 r=%2216%22 fill=%22%23d9f2df%22/%3E%3Cpath d=%22M82 88l6 6 11-13%22 fill=%22none%22 stroke=%22%230b7544%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<style>
+:root{--green:#079b2a;--green2:#19a879;--red:#e51b23;--ink:#42414a;--bg:#dedede;--top:#f4eef7;--line:#b8b8b8;--pale:#b9d7ce;--orange:#ffa500}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var(--ink)}
+header{height:100px;background:var(--top);display:flex;align-items:center;justify-content:space-between;padding:0 20px;color:#17151a;gap:10px}header h1{font-size:clamp(25px,6vw,38px);font-weight:500;margin:0;white-space:nowrap}.tools{display:flex;gap:18px;align-items:center;font-size:29px;color:#777;flex-shrink:0}.tool{border:0;background:transparent;color:inherit;font-size:inherit;padding:3px}
+main{padding:20px 10px 28px}.add{width:100%;border:0;border-radius:50px;background:var(--green2);color:white;font-weight:bold;font-size:clamp(22px,5.5vw,29px);padding:17px 10px;box-shadow:0 2px 2px #aaa;cursor:pointer}.list{margin-top:18px}.account{display:grid;grid-template-columns:1.05fr 1.5fr 1fr;align-items:center;min-height:96px;border-bottom:2px solid var(--line);padding:10px 7px;gap:6px;cursor:pointer}.amount{font-size:clamp(20px,5vw,27px);font-weight:bold;direction:ltr;text-align:right;white-space:nowrap}.name{font-size:clamp(24px,6vw,32px);font-weight:bold;text-align:center;overflow-wrap:anywhere;line-height:1.2}.date{font-size:clamp(15px,3.8vw,20px);font-weight:bold;text-align:left;direction:ltr;white-space:nowrap;color:#555}.good{color:var(--green)}.bad{color:var(--red)}.empty{text-align:center;color:#777;padding:35px 10px;font-size:18px}
+#detail{display:none}#detail.active{display:block}#home.hidden{display:none}.backrow{display:flex;align-items:center;gap:12px;margin-bottom:14px}.back{border:0;border-radius:12px;background:#eee;padding:10px 16px;font-size:19px;font-weight:bold;color:#444}.detail-name{font-size:clamp(24px,6vw,32px);font-weight:bold;flex:1;text-align:center;overflow-wrap:anywhere}.summary{display:grid;grid-template-columns:1fr;gap:10px;margin:8px 0 16px}.sumcard{background:var(--pale);border-radius:18px;padding:16px 18px;min-height:105px;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px}.sumcard.balance{grid-column:1;grid-row:1;position:relative;justify-content:center}.sumcard.balance .sumlabel{position:absolute;right:18px;left:auto;text-align:right}.sumcard.balance .sumvalue{position:absolute;left:50%;right:auto;transform:translateX(-50%);max-width:58%;overflow-wrap:anywhere}.sumlabel{font-size:clamp(18px,4.8vw,24px);font-weight:bold}.sumvalue{font-size:clamp(27px,7vw,36px);font-weight:bold;direction:ltr;text-align:center}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 18px}.action{border:0;border-radius:18px;padding:14px 8px;color:white;font-size:clamp(22px,5.5vw,29px);font-weight:bold;cursor:pointer}.income{background:var(--green)}.expense{background:var(--red)}.transactions-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:14px 3px 10px}.filters{display:flex;gap:6px;align-items:center}.filters select{max-width:135px;border:1px solid #b9d7ce;border-radius:10px;padding:8px 7px;background:#fff;font:inherit;font-size:14px;color:#34554c}.transactions-title{font-size:clamp(18px,4.5vw,23px);font-weight:bold;margin:0}.toggle-log{border:0;border-radius:14px;background:#b9d7ce;color:#34554c;padding:9px 13px;font-size:16px;font-weight:bold}.options-panel{display:none;position:absolute;z-index:8;top:82px;left:10px;width:min(92vw,330px);background:#fff;border:1px solid #ccc;border-radius:16px;padding:14px;box-shadow:0 8px 24px #0003}.options-panel.show{display:block}.options-panel .option-title{font-weight:bold;font-size:18px;margin-bottom:10px}.options-panel label{display:block;font-size:14px;margin:9px 0;color:#444}.options-panel select,.options-panel input{display:block;width:100%;margin-top:5px;padding:9px;border:1px solid #bbb;border-radius:9px;background:#fff;font:inherit}.options-panel button{width:100%;border:0;border-radius:9px;padding:10px;margin-top:8px;background:#159447;color:#fff;font-weight:bold;font:inherit}.options-panel button.clear-date{background:#eee;color:#444}.date-filter-title{font-weight:bold;margin-top:12px}.txrow{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:center;gap:7px;padding:12px 8px;min-height:108px;border-bottom:2px solid var(--line);background:#e9e9e9;direction:rtl}.txdetails{text-align:center;direction:rtl;font-size:clamp(16px,4vw,20px);font-weight:bold;color:#42414a;overflow-wrap:anywhere;line-height:1.3;grid-column:1 / -1;grid-row:1}.txright{text-align:right;min-width:0;grid-column:1;grid-row:2}.txmeta{text-align:center;grid-column:2;grid-row:2;font-size:clamp(14px,3.7vw,18px);color:#555;overflow-wrap:anywhere}.txdate{direction:ltr;white-space:nowrap;font-weight:bold}.txcategory{display:block;font-size:clamp(13px,3.3vw,16px);font-weight:normal;color:#777;margin-top:5px}.txresult{text-align:left;min-width:0;grid-column:3;grid-row:2}.txamount{font-size:clamp(19px,4.8vw,25px);font-weight:bold;text-align:right;direction:ltr;white-space:nowrap}.txkind{font-size:14px;font-weight:bold;margin-top:4px}.txbalance{font-size:clamp(17px,4.3vw,22px);font-weight:bold;white-space:nowrap}.txbalance-label{font-size:12px;color:#666;margin-top:3px}
+.overlay{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;padding:14px;z-index:100}.overlay.show{display:flex}.modal{width:min(100%,440px);max-height:92vh;overflow:auto;background:#f8f7f9;border-radius:22px;padding:20px;box-shadow:0 8px 30px #0004}.modal h2{margin:0 0 18px;font-size:25px;text-align:center;color:#333}.field{margin:13px 0}.field label{display:block;font-weight:bold;margin:0 3px 7px}.field input,.field textarea{width:100%;padding:13px;border:1px solid #bbb;border-radius:12px;font-size:18px;background:white;color:#333;font-family:inherit}.field textarea{min-height:80px;resize:vertical}.field input[readonly]{background:#eee}.buttons{display:flex;gap:10px;margin-top:20px}.buttons button{flex:1;padding:14px;border:0;border-radius:12px;font-size:18px;font-weight:bold;cursor:pointer}.save{background:var(--green2);color:white}.cancel{background:#ddd;color:#444}.hint{font-size:13px;color:#777;text-align:center;margin-top:12px}
+
+.side-drawer{position:fixed;z-index:20;right:0;top:0;bottom:0;width:min(84vw,340px);background:#fbfafc;box-shadow:-8px 0 28px #0003;padding:16px;transform:translateX(110%);transition:transform .22s;overflow:auto}.side-drawer.open{transform:translateX(0)}.drawer-shade{display:none;position:fixed;inset:0;background:#0006;z-index:19}.drawer-shade.show{display:block}.drawer-head{display:flex;justify-content:space-between;align-items:center;font-size:18px;padding:8px 2px 18px}.drawer-head button{border:0;background:transparent;font-size:30px}.side-drawer>button{display:block;width:100%;text-align:right;border:0;background:transparent;padding:14px 8px;border-radius:10px;font: bold 16px Tahoma;color:#3d4b45}.side-drawer>button:active{background:#e4eee9}.drawer-sep{height:1px;background:#ddd;margin:10px 0}.drawer-label{font-weight:bold;color:#777;padding:8px}.client-tools{position:relative;margin:-5px 0 14px}.soft-btn{border:0;border-radius:12px;background:#d9ebe2;color:#245d43;padding:11px 14px;font: bold 15px Tahoma}.client-tools>.soft-btn{width:100%}.client-export-menu{display:none;position:absolute;top:48px;right:0;left:0;z-index:7;background:#fff;border:1px solid #ccc;border-radius:12px;box-shadow:0 5px 16px #0002;padding:6px}.client-export-menu.show{display:block}.client-export-menu button{display:block;width:100%;padding:12px;text-align:right;border:0;background:white;font:15px Tahoma;border-radius:8px}.client-export-menu button:active{background:#eef5f1}.amount-entry{display:flex;gap:7px}.amount-entry input{flex:1;min-width:0}.calc-open{border:0;border-radius:10px;background:#d9ebe2;color:#245d43;padding:8px;font:bold 14px Tahoma}.field select{width:100%;padding:13px;border:1px solid #bbb;border-radius:12px;font:17px Tahoma;background:#fff}.full-btn{width:100%;padding:12px;border:0;border-radius:12px}.category-list{margin-top:14px;max-height:38vh;overflow:auto}.category-item{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ddd;padding:10px 3px;gap:8px}.category-item button{border:0;background:#f8dddd;color:#a22;border-radius:8px;padding:7px 10px}.calc-display{width:100%;padding:15px;border:1px solid #bbb;border-radius:12px;font-size:26px;text-align:left;direction:ltr;margin-bottom:12px}.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.calc-grid button{border:0;border-radius:10px;padding:14px 5px;background:#e9eeeb;font-size:20px;font-weight:bold}.calc-grid button[data-calc="="]{background:#159447;color:#fff;grid-column:span 3}#reportOverlay.overlay{padding:0;align-items:stretch;justify-content:stretch}#reportOverlay .report-modal{width:100%;max-width:none;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;border-radius:0;padding:16px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow:hidden;gap:8px}#reportOverlay .report-modal h2{font-size:clamp(22px,6vw,29px);margin:2px 0 8px;flex-shrink:0}#reportOverlay .report-modal .field{margin:5px 0;flex-shrink:0}#reportOverlay .report-preview{background:#f0f3f1;border-radius:12px;padding:12px;max-height:none;min-height:160px;flex:1 1 auto;overflow:auto;line-height:1.8;font-size:15px;overscroll-behavior:auto}#reportOverlay .report-preview table{width:100%;border-collapse:collapse;min-width:100%}#reportOverlay .report-preview td,#reportOverlay .report-preview th{border-bottom:1px solid #ccc;padding:8px 7px;text-align:right;white-space:normal;overflow-wrap:anywhere}#reportOverlay .report-modal>.buttons{flex-shrink:0;margin-top:7px}#reportOverlay .report-modal>.buttons button{padding:11px 8px;font-size:16px}.txrow,.account{user-select:none;-webkit-user-select:none}.txrow.longpress,.account.longpress{background:#d7e9df}.txrow{touch-action:pan-y; -webkit-touch-callout:none}.choice-modal h2{margin-bottom:8px}.choice-modal .choice-subtitle{text-align:center;color:#777;margin:0 0 14px}.choice-actions{display:grid;gap:10px}.choice-actions button{width:100%;border:0;border-radius:13px;padding:15px 12px;font: bold 18px Tahoma;background:#e7efea;color:#315d48}.choice-actions button.danger{background:#fbe4e4;color:#b4232d}.choice-actions button.cancel-choice{background:#e5e5e5;color:#444}
+
+@media(max-width:370px){header{padding:0 12px}.tools{gap:10px}.account{grid-template-columns:.95fr 1.25fr .9fr;gap:4px;padding-right:4px;padding-left:4px}.date{font-size:14px}.amount{font-size:19px}.name{font-size:23px}.sumcard{padding:13px 12px}.sumlabel{font-size:17px}.txrow{grid-template-columns:1fr 1.05fr .95fr;gap:4px;padding:11px 5px}.txdetails{font-size:15px}.txmeta{font-size:13px}.txcategory{font-size:12px}.txamount{font-size:17px}.txkind{font-size:13px}.txbalance{font-size:15px}.txbalance-label{font-size:11px}}
+@media print{body{background:#fff!important}body *{visibility:hidden!important}#reportOverlay,#reportOverlay *{visibility:visible!important}#reportOverlay{display:block!important;position:absolute!important;inset:0!important;padding:0!important;background:#fff!important}#reportOverlay .report-modal{width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;border-radius:0!important;box-shadow:none!important;padding:0!important}#reportOverlay .report-preview{overflow:visible!important;max-height:none!important;background:#fff!important;flex:none!important}#reportOverlay .report-modal>.buttons,#reportOverlay .report-modal>.field{display:none!important}}
+/* لمسات بصرية نهائية للقائمة والواجهة — دون تغيير وظائف البرنامج */
+:root{--green:#087f45;--green2:#159b68;--ink:#303b37;--bg:#edf1ee;--top:#f7faf8;--line:#d4ded8;--pale:#dceee5}
+body{background:linear-gradient(180deg,#f4f7f5 0%,#e9efeb 100%);color:var(--ink)}
+header{background:linear-gradient(115deg,#f8fbf9 0%,#e4f0e9 100%);border-bottom:1px solid #d5e2da;box-shadow:0 3px 14px #244b3610;min-height:86px;height:auto;padding:14px 18px}
+header h1{font-weight:800;color:#18583d;letter-spacing:-.4px}header .tools{order:-1}
+.tools .tool{width:48px;height:48px;border-radius:15px;background:#dceee4;color:#176342;box-shadow:inset 0 0 0 1px #c8dfd1;transition:transform .15s,background .15s}
+.tools .tool:active{transform:scale(.94);background:#c8e4d4}
+main{max-width:900px;margin:0 auto;padding:18px 12px 32px}
+.add{background:linear-gradient(135deg,#159b68,#087c48);box-shadow:0 5px 14px #087c4828;border:1px solid #087c48;transition:transform .15s,box-shadow .15s}
+.add:active,.action:active,.buttons button:active{transform:translateY(1px) scale(.99)}
+.account{border-bottom:1px solid #d3ddd7;background:#ffffffa8;border-radius:15px;margin:8px 0;padding:13px 11px;box-shadow:0 2px 8px #294c3810;transition:background .15s,box-shadow .15s}
+.account:active{background:#e4f2e9;box-shadow:0 3px 12px #294c3820}
+.sumcard.balance{background:linear-gradient(135deg,#e3f3e9,#cde8d8);border:1px solid #c5dfd0;box-shadow:0 4px 14px #285b3b12}
+.action{box-shadow:0 4px 10px #203d3020;transition:transform .15s,filter .15s}
+.income{background:linear-gradient(135deg,#159b68,#087f45)}.expense{background:linear-gradient(135deg,#e34e55,#c92d38)}
+.txrow{background:#fff;border:1px solid #e0e8e3;border-radius:15px;margin:9px 0;box-shadow:0 2px 8px #294c380c}
+.side-drawer{width:min(88vw,360px);padding:0 16px 22px;background:linear-gradient(180deg,#f9fcfa 0%,#edf5f0 100%);border-left:1px solid #d3e2d8;box-shadow:-12px 0 34px #142c1f35;overscroll-behavior:contain}
+.drawer-head{margin:0 -16px 13px;padding:23px 18px 20px;background:linear-gradient(125deg,#0b7544,#159b68);color:#fff;font-size:19px;box-shadow:0 4px 13px #0a603c25}
+.drawer-head strong{display:flex;align-items:center;gap:8px}.drawer-head strong:before{content:'✦';display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#ffffff25;color:#fff;font-size:19px}
+.drawer-head button{width:38px;height:38px;border-radius:12px;background:#ffffff20;color:#fff;font-size:28px;line-height:1}
+.side-drawer>button{position:relative;display:flex;align-items:center;gap:11px;min-height:51px;margin:5px 0;padding:12px 13px;border:1px solid transparent;background:#ffffffc9;color:#294b3b;border-radius:13px;font-size:15.5px;box-shadow:0 1px 4px #1c49300b;transition:background .15s,border-color .15s,transform .15s}
+.side-drawer>button:before{content:'›';display:grid;place-items:center;flex:0 0 27px;height:27px;border-radius:9px;background:#e0f0e6;color:#137448;font-size:21px;font-weight:bold}
+.side-drawer>button:active{background:#dcefe3;border-color:#c3dfce;transform:scale(.985)}
+.drawer-sep{height:1px;background:linear-gradient(90deg,transparent,#c6d9cc,transparent);margin:15px 2px 9px}
+.drawer-label{color:#668071;font-size:13px;padding:8px 10px 5px;font-weight:800}
+.drawer-shade{backdrop-filter:blur(2px);background:#14271d70}
+.modal{border:1px solid #e0e9e3;box-shadow:0 14px 38px #102d1d30}
+.save{background:linear-gradient(135deg,#159b68,#087f45)}
+.soft-btn,.toggle-log,.calc-open{background:#e0f0e6;color:#176342;border:1px solid #c9e2d2}
+@media(min-width:700px){main{padding-left:24px;padding-right:24px}.side-drawer{width:360px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
+
+/* تحسين وضوح القائمة الجانبية: خط أكبر وتباين ومساحات لمس مريحة */
+.side-drawer{font-family:Tahoma,Arial,sans-serif;color:#183e2d}
+.drawer-head{min-height:82px;gap:12px;line-height:1.5;font-size:20px}
+.drawer-head strong{font-size:20px;font-weight:800;letter-spacing:0;line-height:1.55;text-shadow:0 1px 2px #003b251f}
+.drawer-head button{width:42px;height:42px;flex:0 0 42px;border-radius:13px;background:#ffffff24;color:#fff;font-size:29px;line-height:1}
+.side-drawer>button{display:flex;align-items:center;gap:13px;min-height:59px;margin:5px 0;padding:11px 10px;border:1px solid #dce9e0;border-radius:14px;background:#ffffffd9;color:#173f2d;text-align:right;font-size:18px;font-weight:800;line-height:1.55;letter-spacing:0;box-shadow:0 2px 6px #183e2d0b;transition:background .15s,border-color .15s,transform .15s}
+.side-drawer>button:active{background:#d9eee1;border-color:#9dcdb0;transform:scale(.985)}
+.drawer-icon{width:38px;height:38px;flex:0 0 38px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;background:#e0f1e6;color:#087344;font-size:21px;font-weight:900;box-shadow:inset 0 0 0 1px #c9e4d3}
+.drawer-label{margin:12px 2px 7px;padding:9px 12px;border-right:4px solid #159b68;border-radius:0 9px 9px 0;background:#e0eee5;color:#20583c;font-size:16px;font-weight:900;line-height:1.6}
+.drawer-sep{height:1px;background:#cbded1;margin:15px 4px}
+@media(max-width:370px){.side-drawer{width:min(91vw,360px);padding-right:13px;padding-left:13px}.drawer-head{margin-right:-13px;margin-left:-13px;padding-right:15px;padding-left:15px}.side-drawer>button{font-size:17px;min-height:56px;gap:11px}.drawer-icon{width:35px;height:35px;flex-basis:35px}}
+
+
+/* Compact refinement: preserve readability while reclaiming vertical space. */
+header{min-height:0;height:auto;padding:9px 14px;gap:8px}
+header h1{font-size:clamp(21px,5.2vw,30px);line-height:1.25}
+header .tools{font-size:25px;gap:8px}
+main{padding:14px 9px 22px}
+.backrow{margin-bottom:9px;gap:8px}
+.back{padding:8px 13px;font-size:17px}
+.detail-name{font-size:clamp(21px,5.4vw,28px)}
+.summary{gap:7px;margin:6px 0 10px}
+.sumcard{min-height:78px;padding:10px 13px;border-radius:15px}
+.sumcard.balance .sumlabel{right:13px;font-size:clamp(16px,4vw,20px)}
+.sumvalue{font-size:clamp(24px,6vw,31px)}
+.actions{gap:8px;margin:8px 0 11px}
+.action{padding:10px 7px;border-radius:14px;font-size:clamp(19px,4.8vw,25px)}
+.client-tools{margin:-2px 0 9px}
+.client-tools>.soft-btn{padding:8px 11px;font-size:14px;border-radius:10px}
+.transactions-head{gap:6px;margin:9px 2px 7px}
+.transactions-title{font-size:clamp(17px,4.2vw,21px)}
+.toggle-log{padding:7px 10px;font-size:14px}
+.filters select{padding:6px 6px;font-size:13px}
+.txrow{padding:9px 7px;min-height:92px;gap:6px;border-radius:13px;margin:7px 0}
+@media(max-width:370px){header{padding:8px 10px}header h1{font-size:20px}.sumcard{min-height:72px}.action{padding:9px 5px}.txrow{min-height:86px;padding:8px 5px}}
+
+
+/* v21: all dialogs must appear above the fixed client screen */
+.overlay{z-index:100!important}
+#choiceOverlay{z-index:120!important}
+#appLockOverlay{z-index:220!important}
+/* v18: keep the edit/delete choice dialog above the fixed account screen */
+#choiceOverlay{z-index:120!important}
+#choiceOverlay .choice-modal{position:relative;z-index:121}
+
+/* v17: fixed app header and fixed account controls; only transaction rows scroll */
+:root{--app-header-height:58px}
+header{position:fixed!important;top:0!important;right:0!important;left:0!important;z-index:30!important;height:var(--app-header-height)!important;min-height:var(--app-header-height)!important;box-sizing:border-box!important;padding:7px 14px!important;display:flex;align-items:center;justify-content:space-between}
+body{padding-top:var(--app-header-height)!important;overflow-x:hidden}
+main{padding-top:12px}
+#detail.active{position:fixed!important;top:var(--app-header-height)!important;right:0!important;bottom:0!important;left:0!important;z-index:20!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;box-sizing:border-box!important;padding:8px 10px max(8px,env(safe-area-inset-bottom))!important}
+.detail-fixed{flex:0 0 auto!important;min-width:0;width:100%;background:var(--bg);position:relative;z-index:2}
+.transactions-scroll{flex:1 1 0!important;min-height:0!important;max-height:none!important;width:100%;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;}
+#transactions{padding-bottom:12px}
+
+
+/* v20: reliable side navigation, category editing and clear sub-screen controls */
+.screen-heading{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.screen-heading h2{flex:1;margin:0;text-align:center}
+.screen-back{flex:0 0 auto;border:0;border-radius:11px;padding:9px 12px;background:#e1efe6;color:#176342;font: bold 15px Tahoma}
+.category-actions{display:flex;gap:7px;flex-shrink:0}
+.category-item button.category-edit{background:#e0f0e6;color:#176342}
+.category-item button.category-delete{background:#fbe4e4;color:#a22}
+.category-item>span{min-width:0;overflow-wrap:anywhere;font-weight:bold}
+.settings-actions{display:grid;gap:10px;margin-top:16px}
+.settings-actions .soft-btn{width:100%;min-height:48px;font-size:16px}
+.about-subtitle{margin:18px 0 8px;color:#176342;font-size:18px}
+.guide-list{padding-right:24px;line-height:1.9;margin:8px 0}
+.program-list{display:grid;gap:8px}
+.program-list div{padding:11px 12px;border-radius:11px;background:#e6f1e9;color:#28563e;font-weight:bold}
+/* Keep the drawer and fixed header reachable above ordinary screens; switching screens closes the previous overlay. */
+#choiceOverlay{z-index:120!important}
+
+.summary-report{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.summary-report .summary-tile{background:#eaf3ed;border:1px solid #d4e6d9;border-radius:14px;padding:14px 10px;text-align:center}.summary-report .summary-tile strong{display:block;font-size:clamp(20px,5vw,26px);margin-top:6px;overflow-wrap:anywhere}.summary-report .summary-tile span{font-size:14px;color:#52665a}.summary-report .summary-note{grid-column:1/-1;text-align:center;color:#65736a;padding:8px}
+
+/* v22: balanced account screen — one third controls, two thirds transaction history */
+@media (max-width: 699px) {
+  #detail.active {
+    gap: 0 !important;
+    padding: 6px 9px max(7px, env(safe-area-inset-bottom)) !important;
+  }
+  #detail.active .detail-fixed {
+    flex: 0 0 34% !important;
+    height: 34% !important;
+    max-height: 34% !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain;
+    padding: 0 0 5px !important;
+    border-bottom: 1px solid #d9e8de;
+  }
+  #detail.active .transactions-scroll {
+    flex: 1 1 66% !important;
+    height: 66% !important;
+    min-height: 0 !important;
+    max-height: 66% !important;
+    padding-top: 5px !important;
+  }
+  #detail.active .backrow { margin-bottom: 6px !important; gap: 8px !important; }
+  #detail.active .back { padding: 7px 12px !important; font-size: 16px !important; }
+  #detail.active .detail-name { font-size: 19px !important; }
+  #detail.active .sumcard { min-height: 58px !important; padding: 7px 10px !important; }
+  #detail.active .sumlabel { font-size: 13px !important; }
+  #detail.active .sumvalue { font-size: clamp(21px, 5.5vw, 27px) !important; }
+  #detail.active .actions { gap: 8px !important; margin-top: 7px !important; }
+  #detail.active .action { min-height: 39px !important; padding: 7px 8px !important; font-size: 16px !important; }
+  #detail.active .client-tools { margin-top: 6px !important; }
+  #detail.active .client-tools .soft-btn { min-height: 34px !important; padding: 6px 8px !important; font-size: 13px !important; }
+  #detail.active .transactions-head { margin-top: 7px !important; gap: 5px !important; }
+  #detail.active .transactions-title { font-size: 16px !important; }
+  #detail.active .filters select { min-height: 31px !important; padding: 4px 6px !important; font-size: 12px !important; }
+}
+@media (min-width: 700px) {
+  #detail.active .detail-fixed { flex: 0 0 34% !important; max-height: 34% !important; overflow-y: auto !important; }
+  #detail.active .transactions-scroll { flex: 1 1 66% !important; }
+}
+
+
+/* Refined customer screen: fixed summary, independently scrolling transaction list */
+#detail.active{position:fixed!important;top:var(--app-header-height)!important;right:0!important;bottom:0!important;left:0!important;z-index:20!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;box-sizing:border-box!important;padding:8px 10px max(8px,env(safe-area-inset-bottom))!important;gap:0!important}
+#detail.active .detail-fixed{flex:0 0 34%!important;height:34%!important;max-height:34%!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;width:100%!important;position:relative!important;z-index:2!important;padding:0 0 7px!important;border-bottom:1px solid #d9e8de!important;background:var(--bg)!important}
+#detail.active .transactions-scroll{flex:1 1 66%!important;height:66%!important;min-height:0!important;max-height:none!important;width:100%!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important;padding:0 2px 8px!important}
+#detail.active .transactions-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:7px!important;flex-wrap:wrap!important;margin:8px 2px 9px!important;position:relative!important;z-index:4!important}
+#detail.active .transactions-toolbar{display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important;flex:1 1 auto!important}
+#detail.active .transactions-title{font-size:clamp(16px,4.3vw,20px)!important;white-space:nowrap!important}
+#detail.active .client-tools{position:relative!important;display:inline-flex!important;margin:0!important;flex:0 0 auto!important}
+#detail.active .client-tools>.soft-btn{width:auto!important;min-height:34px!important;padding:7px 9px!important;border-radius:10px!important;font-size:12px!important;white-space:nowrap!important}
+#detail.active .client-export-menu{position:absolute!important;top:calc(100% + 5px)!important;right:0!important;left:auto!important;width:min(72vw,245px)!important;z-index:30!important;box-shadow:0 8px 22px #142c1f2b!important}
+#detail.active .client-export-menu button{padding:11px 10px!important;font-size:14px!important}
+#detail.active .filters{display:flex!important;gap:5px!important;align-items:center!important;flex:0 1 auto!important}
+#detail.active .filters select{max-width:min(39vw,145px)!important;min-width:0!important;min-height:33px!important;padding:5px 6px!important;font-size:12px!important;border-radius:9px!important}
+#detail.active .backrow{margin-bottom:7px!important}
+#detail.active .summary{margin:5px 0 7px!important}
+#detail.active .sumcard{min-height:65px!important;padding:8px 12px!important}
+#detail.active .actions{gap:8px!important;margin:6px 0 7px!important}
+#detail.active .action{min-height:38px!important;padding:6px 8px!important;font-size:16px!important;border-radius:12px!important}
+@media(max-width:380px){#detail.active .transactions-head{align-items:flex-start!important}#detail.active .transactions-toolbar{width:100%!important;justify-content:space-between!important;flex-basis:100%!important}#detail.active .filters{width:100%!important;justify-content:flex-start!important}#detail.active .filters select{max-width:48%!important;flex:1 1 0!important}}
+@media(min-width:700px){#detail.active .detail-fixed{flex-basis:34%!important;height:34%!important;max-height:34%!important}#detail.active .transactions-scroll{flex-basis:66%!important}}
+
+
+/* Improved spacing: filters on their own row below title and export controls */
+#detail.active .transactions-head{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  justify-content:flex-start!important;gap:10px!important;margin:9px 2px 12px!important;
+}
+#detail.active .transactions-toolbar{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  width:100%!important;min-width:0!important;gap:10px!important;flex:0 0 auto!important;
+}
+#detail.active .transactions-title{white-space:nowrap!important}
+#detail.active .client-tools{margin:0!important;flex:0 0 auto!important}
+#detail.active .filters{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  width:100%!important;gap:9px!important;margin-top:2px!important;flex:0 0 auto!important;
+}
+#detail.active .filters select{
+  flex:1 1 0!important;width:50%!important;max-width:none!important;min-width:0!important;
+  min-height:38px!important;padding:7px 10px!important;font-size:13px!important;
+  border:1px solid #c8ddd1!important;border-radius:11px!important;background:#f8fcf9!important;
+}
+@media(max-width:380px){
+  #detail.active .transactions-head{gap:11px!important}
+  #detail.active .transactions-toolbar{gap:6px!important}
+  #detail.active .client-tools>.soft-btn{font-size:11px!important;padding:7px 8px!important}
+  #detail.active .filters{gap:7px!important}
+  #detail.active .filters select{font-size:12px!important;padding:6px 7px!important}
+}
+
+
+/* One-line compact toolbar: title, export, and both filters stay aligned */
+#detail.active .transactions-head{
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  align-items:center!important;justify-content:space-between!important;
+  gap:5px!important;margin:8px 1px 9px!important;min-width:0!important;
+}
+#detail.active .transactions-toolbar{
+  display:flex!important;flex:0 1 auto!important;width:auto!important;
+  min-width:0!important;align-items:center!important;justify-content:flex-start!important;gap:5px!important;
+}
+#detail.active .transactions-title{font-size:clamp(12px,3.4vw,17px)!important;white-space:nowrap!important}
+#detail.active .client-tools{display:inline-flex!important;flex:0 1 auto!important;min-width:0!important}
+#detail.active .client-tools>.soft-btn{font-size:clamp(9px,2.8vw,12px)!important;padding:6px 6px!important;min-height:31px!important;white-space:nowrap!important}
+#detail.active .filters{display:flex!important;flex:0 1 auto!important;width:auto!important;min-width:0!important;gap:4px!important;align-items:center!important;justify-content:flex-end!important;margin:0!important}
+#detail.active .filters select{flex:0 1 auto!important;width:auto!important;min-width:0!important;max-width:none!important;min-height:31px!important;padding:5px 4px!important;font-size:clamp(9px,2.7vw,12px)!important;white-space:nowrap!important}
+#detail.active #typeFilter{width:clamp(74px,22vw,105px)!important}
+#detail.active #categoryFilter{width:clamp(76px,23vw,110px)!important}
+@media(max-width:360px){
+ #detail.active .transactions-head{gap:3px!important}
+ #detail.active .transactions-toolbar{gap:3px!important}
+ #detail.active .transactions-title{font-size:11px!important}
+ #detail.active .client-tools>.soft-btn{font-size:9px!important;padding:5px 4px!important}
+ #detail.active #typeFilter{width:68px!important}
+ #detail.active #categoryFilter{width:70px!important}
+ #detail.active .filters{gap:2px!important}
+}
+
+
+/* واجهة قائمة الحسابات: بطاقات متوازنة ومناسبة لشاشة الهاتف */
+body{background:#edf3ef!important;color:#263b32}
+header{min-height:76px!important;background:#f7fbf8!important;border-bottom:1px solid #dce8e0!important;padding:10px 16px!important;color:#185b40!important}
+header h1{font-weight:800!important;letter-spacing:-.4px}
+main{padding:16px 14px 26px!important}
+#home .add{min-height:66px;border-radius:24px!important;background:linear-gradient(135deg,#15966b,#087348)!important;box-shadow:0 7px 18px #08734820!important;font-size:clamp(21px,5.2vw,27px)!important;padding:15px 12px!important}
+#home .list{display:flex;flex-direction:column;gap:13px;margin-top:20px!important}
+#home .account{direction:rtl;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,.85fr);grid-template-areas:"date name amount";align-items:center;gap:7px;min-height:104px;padding:17px 15px!important;border:1px solid #e1eae4!important;border-radius:22px!important;background:linear-gradient(145deg,#fff,#f9fcfa)!important;box-shadow:0 5px 16px #193d2b0d!important;cursor:pointer;transition:transform .15s,box-shadow .15s}
+#home .account:active{transform:scale(.99);box-shadow:0 2px 8px #193d2b12!important}
+#home .date{grid-area:date;text-align:right!important;direction:ltr;font-size:clamp(13px,3.7vw,18px)!important;color:#69766f!important;font-weight:700;white-space:nowrap}
+#home .name{grid-area:name;text-align:center!important;font-size:clamp(21px,5.5vw,29px)!important;line-height:1.35;color:#25382f!important;font-weight:800;overflow-wrap:anywhere}
+#home .amount{grid-area:amount;text-align:left!important;direction:ltr;font-size:clamp(21px,5.4vw,29px)!important;font-weight:900;white-space:nowrap;display:flex;align-items:center;justify-content:flex-start;gap:5px}
+#home .amount.good:before,#home .amount.bad:before{content:"";display:inline-block;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;flex:0 0 auto}
+#home .amount.good:before{border-bottom:8px solid #15966b}
+#home .amount.bad:before{border-top:8px solid #d97732}
+#home .amount.neutral{color:#8a9690!important}
+#home .amount.neutral:before{display:none}
+@media(max-width:390px){main{padding:13px 10px 22px!important}#home .account{grid-template-columns:minmax(0,.95fr) minmax(0,1.2fr) minmax(0,.8fr);min-height:94px;padding:14px 11px!important;border-radius:18px!important;gap:4px}#home .name{font-size:clamp(19px,5.2vw,24px)!important}#home .date{font-size:13px!important}#home .amount{font-size:21px!important}}
+
+
+/* Home screen: spacing and proportions matched to the supplied reference image */
+header{height:72px;padding:0 14px;gap:8px}
+header h1{font-size:clamp(19px,5vw,27px)}
+.tools{gap:12px;font-size:25px}
+main{padding:10px 6px 24px}
+.add{font-size:clamp(21px,5.4vw,25px);padding:10px 8px;min-height:47px;border-radius:48px;box-shadow:0 2px 3px #aaa}
+.list{margin-top:8px}
+.account{grid-template-columns:1.05fr 1.5fr 1fr;min-height:75px;padding:8px 5px;gap:5px;border-bottom:1.5px solid var(--line)}
+.amount{font-size:clamp(19px,5.1vw,25px);text-align:left;padding-left:3px}
+.name{font-size:clamp(22px,5.8vw,28px);line-height:1.15}
+.date{font-size:clamp(14px,4.1vw,19px);text-align:right;padding-right:3px}
+@media(max-width:370px){
+ header{height:66px;padding:0 10px}
+ header h1{font-size:18px}
+ .tools{font-size:23px;gap:8px}
+ main{padding:9px 5px 20px}
+ .add{font-size:20px;min-height:44px;padding:9px 7px}
+ .list{margin-top:7px}
+ .account{min-height:70px;padding:7px 3px;gap:3px}
+ .amount{font-size:18px;padding-left:2px}
+ .name{font-size:21px}
+ .date{font-size:13px;padding-right:2px}
+}
+
+/* Final requested change: remove the small status triangles from account balances. */
+#home .amount.good:before,
+#home .amount.bad:before,
+#home .amount.neutral:before {
+  content: none !important;
+  display: none !important;
+}
+
+
+/* Customer screen: fixed upper panel; only transaction rows scroll */
+#detail.active .detail-fixed{
+  overflow:hidden!important;
+  flex:0 0 38%!important;height:38%!important;max-height:38%!important;
+  display:flex!important;flex-direction:column!important;
+}
+#detail.active .transactions-scroll{
+  flex:1 1 62%!important;height:62%!important;min-height:0!important;
+  overflow-y:auto!important;overflow-x:hidden!important;
+  -webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important;
+}
+#detail.active .transactions-head{
+  display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+  justify-content:space-between!important;gap:5px!important;
+  width:100%!important;min-width:0!important;margin:7px 0 5px!important;
+}
+#detail.active .transactions-toolbar{display:contents!important}
+#detail.active .transactions-title{
+  flex:0 1 auto!important;min-width:0!important;font-size:clamp(13px,3.6vw,17px)!important;
+  white-space:nowrap!important;
+}
+#detail.active .client-tools{display:inline-flex!important;flex:0 1 auto!important;min-width:0!important;margin:0!important}
+#detail.active .client-tools>.soft-btn,
+#detail.active .filters select{
+  min-height:32px!important;height:32px!important;padding:5px 7px!important;
+  border-radius:10px!important;border:1px solid #c9e2d2!important;
+  background:#e0f0e6!important;color:#176342!important;
+  font:700 clamp(10px,2.8vw,12px) Tahoma!important;white-space:nowrap!important;
+}
+#detail.active .client-tools>.soft-btn{width:auto!important;max-width:30vw!important}
+#detail.active .filters{display:contents!important}
+#detail.active .filters select{width:auto!important;max-width:27vw!important;min-width:0!important;flex:0 1 auto!important}
+#detail.active .client-export-menu{position:absolute!important;top:calc(100% + 5px)!important;right:0!important;left:auto!important;width:min(72vw,245px)!important;z-index:50!important}
+#detail.active .backrow{flex:0 0 auto!important;margin-bottom:5px!important}
+#detail.active .summary{flex:0 0 auto!important;margin:3px 0 5px!important}
+#detail.active .sumcard{min-height:58px!important;padding:6px 12px!important}
+#detail.active .actions{flex:0 0 auto!important;margin:4px 0 5px!important;gap:8px!important}
+#detail.active .action{min-height:36px!important;padding:5px 7px!important;font-size:16px!important;border-radius:11px!important}
+@media(max-width:360px){
+ #detail.active .transactions-head{gap:3px!important}
+ #detail.active .transactions-title{font-size:12px!important}
+ #detail.active .client-tools>.soft-btn,#detail.active .filters select{font-size:10px!important;padding:4px 5px!important}
+ #detail.active .client-tools>.soft-btn{max-width:27vw!important}
+ #detail.active .filters select{max-width:25vw!important}
+}
+@media(min-width:700px){#detail.active .detail-fixed{flex-basis:38%!important;height:38%!important;max-height:38%!important}#detail.active .transactions-scroll{flex-basis:62%!important}}
+
+
+
+/* Final layout requested: customer name below app title, back beside menu, 25/75 split */
+.header-back{display:none!important;min-width:36px;height:36px;padding:3px 10px!important;border-radius:10px!important;background:#e0f0e6!important;color:#176342!important;font-size:25px!important;line-height:1!important}
+body:has(#detail.active) header .header-back{display:inline-flex!important;align-items:center;justify-content:center}
+header .tools{display:flex!important;align-items:center!important;gap:8px!important}
+#detail.active .detail-fixed{
+  flex:0 0 25%!important;height:25%!important;max-height:25%!important;min-height:0!important;
+  overflow:hidden!important;display:flex!important;flex-direction:column!important;
+  justify-content:flex-start!important;padding:2px 0 6px!important;
+}
+#detail.active .transactions-scroll{
+  flex:1 1 75%!important;height:75%!important;max-height:none!important;min-height:0!important;
+  overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;
+}
+#detail.active .backrow{flex:0 0 auto!important;min-height:32px!important;margin:0 0 3px!important;justify-content:center!important}
+#detail.active .detail-name{font-size:clamp(18px,4.8vw,24px)!important;line-height:1.15!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#detail.active .summary{flex:0 0 auto!important;margin:2px 0 4px!important;gap:4px!important}
+#detail.active .sumcard{min-height:48px!important;padding:4px 10px!important;border-radius:13px!important}
+#detail.active .sumlabel{font-size:clamp(15px,4vw,19px)!important}
+#detail.active .sumvalue{font-size:clamp(22px,5.8vw,29px)!important}
+#detail.active .actions{flex:0 0 auto!important;margin:3px 0 4px!important;gap:7px!important}
+#detail.active .action{min-height:34px!important;padding:4px 6px!important;font-size:clamp(15px,4vw,19px)!important;border-radius:11px!important}
+#detail.active .transactions-head{margin:4px 0 3px!important}
+@media(max-height:650px){#detail.active .detail-fixed{flex-basis:25%!important;height:25%!important;max-height:25%!important}#detail.active .sumcard{min-height:42px!important}#detail.active .action{min-height:30px!important}}
+
+
+/* Final requested placement: client name directly under the app title in the fixed header */
+.header-title{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-width:0;flex:1 1 auto;gap:1px}
+.header-title h1{font-size:clamp(17px,4.7vw,25px)!important;line-height:1.15!important;white-space:nowrap!important}
+.header-client-name{display:none;max-width:100%;font-size:clamp(15px,4.1vw,20px);font-weight:800;line-height:1.15;color:#334b3e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body:has(#detail.active){--app-header-height:78px}
+body:has(#detail.active) header .header-client-name{display:block}
+body:has(#detail.active) header{align-items:center!important;padding:6px 12px!important}
+#detail.active .backrow{display:none!important}
+#detail.active .detail-fixed{flex:0 0 25%!important;height:25%!important;max-height:25%!important}
+#detail.active .transactions-scroll{flex:1 1 75%!important;height:75%!important}
+@media(max-height:650px){body:has(#detail.active){--app-header-height:70px}}
+
+/* Final user-requested compact toolbar: export + transaction title + both filters in one row. */
+#detail.active .detail-fixed{overflow:visible!important;z-index:5!important}
+#detail.active .client-operations-row{display:flex!important;align-items:center!important;gap:5px!important;width:100%!important;min-width:0!important;position:relative!important;z-index:45!important;flex:0 0 auto!important;margin:5px 0 3px!important;direction:rtl!important}
+#detail.active .client-operations-row .client-tools{position:relative!important;flex:0 0 29%!important;width:29%!important;min-width:0!important;margin:0!important;z-index:60!important}
+#detail.active .client-operations-row .client-tools>.soft-btn{display:block!important;width:100%!important;min-width:0!important;min-height:34px!important;padding:5px 4px!important;border:1px solid #c8dfd1!important;border-radius:9px!important;background:#e0f0e6!important;color:#176342!important;font:700 clamp(10px,2.8vw,13px) Tahoma!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;box-shadow:none!important}
+#detail.active .client-operations-row .transactions-head{display:flex!important;align-items:center!important;justify-content:space-between!important;flex:1 1 71%!important;min-width:0!important;width:auto!important;gap:4px!important;margin:0!important;padding:0!important;flex-wrap:nowrap!important;position:static!important}
+#detail.active .client-operations-row .transactions-toolbar{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;gap:0!important}
+#detail.active .client-operations-row .transactions-title{font-size:clamp(10px,2.8vw,13px)!important;line-height:1.1!important;white-space:nowrap!important;margin:0!important}
+#detail.active .client-operations-row .filters{display:flex!important;align-items:center!important;gap:3px!important;flex:1 1 auto!important;min-width:0!important}
+#detail.active .client-operations-row .filters select{width:50%!important;max-width:none!important;min-width:0!important;height:34px!important;min-height:34px!important;padding:3px 3px!important;font:12px Tahoma!important;border-radius:8px!important;text-overflow:ellipsis!important}
+#detail.active .client-operations-row .client-export-menu{display:none;position:absolute!important;top:calc(100% + 5px)!important;right:0!important;left:auto!important;width:min(76vw,250px)!important;z-index:100!important;background:#fff!important;border:1px solid #d5d5d5!important;border-radius:13px!important;padding:7px!important;box-shadow:0 8px 24px #142c1f35!important}
+#detail.active .client-operations-row .client-export-menu.show{display:block!important}
+#detail.active .client-operations-row .client-export-menu button{display:block!important;width:100%!important;min-height:44px!important;padding:11px 10px!important;text-align:right!important;background:#fff!important;color:#222!important;font:15px Tahoma!important;border:0!important;border-radius:8px!important}
+#detail.active .transactions-scroll{position:relative!important;z-index:1!important}
+#detail.active .header-client-name{align-self:center!important;text-align:center!important;width:100%!important;max-width:100%!important;position:relative!important;left:-9px!important}
+@media(max-width:370px){#detail.active .client-operations-row{gap:3px!important}#detail.active .client-operations-row .client-tools{flex-basis:27%!important;width:27%!important}#detail.active .client-operations-row .transactions-head{flex-basis:73%!important}#detail.active .client-operations-row .transactions-title{font-size:10px!important}#detail.active .client-operations-row .filters select{font-size:11px!important;padding-inline:2px!important}}
+
+
+/* تحسين نهائي للواجهة: اسم العميل في أقصى اليسار وتحسين وضوح شاشة الحساب */
+body:has(#detail.active) header .header-title{
+  direction:ltr!important;align-items:flex-start!important;text-align:left!important;
+  justify-content:center!important;gap:3px!important;min-width:0!important;
+}
+body:has(#detail.active) header .header-title h1{
+  direction:rtl!important;text-align:left!important;align-self:flex-start!important;
+  max-width:100%!important;line-height:1.12!important;
+}
+body:has(#detail.active) header .header-client-name{
+  display:block!important;direction:rtl!important;text-align:left!important;
+  align-self:flex-start!important;width:auto!important;max-width:100%!important;
+  position:static!important;left:auto!important;margin:0!important;
+  padding-left:2px!important;font-size:clamp(14px,3.8vw,18px)!important;
+  line-height:1.15!important;color:#315b45!important;
+}
+/* إبقاء قائمة التصدير البيضاء فوق سجل العمليات دون تحريك السجل */
+#detail.active .detail-fixed{overflow:visible!important;isolation:isolate!important;z-index:8!important}
+#detail.active .client-operations-row{position:relative!important;z-index:20!important;overflow:visible!important}
+#detail.active .client-operations-row .client-tools{position:relative!important;z-index:30!important}
+#detail.active .client-operations-row .client-export-menu{
+  position:absolute!important;top:calc(100% + 5px)!important;right:0!important;left:auto!important;
+  width:min(76vw,250px)!important;max-height:55vh!important;overflow-y:auto!important;
+  background:#fff!important;border:1px solid #d5e2da!important;border-radius:14px!important;
+  box-shadow:0 10px 28px #173b292e!important;z-index:100!important;
+}
+#detail.active .transactions-scroll{position:relative!important;z-index:1!important}
+/* توازن عناصر سطر سجل الحركات على شاشة الهاتف */
+#detail.active .client-operations-row{gap:6px!important;margin:7px 0 6px!important}
+#detail.active .client-operations-row .client-tools>.soft-btn{
+  min-height:36px!important;border-radius:10px!important;letter-spacing:0!important;
+  box-shadow:0 2px 6px #24583a12!important;
+}
+#detail.active .client-operations-row .transactions-title{
+  color:#245b40!important;font-weight:800!important;
+}
+#detail.active .client-operations-row .filters select{
+  background:#fff!important;border:1px solid #d4e1d9!important;color:#345344!important;
+  box-shadow:0 1px 4px #244b3610!important;
+}
+#detail.active .sumcard.balance{border-radius:17px!important}
+#detail.active .actions .action{border-radius:14px!important;min-height:42px!important}
+#detail.active .transactions-scroll #transactions{padding-top:3px!important}
+#detail.active .txrow{
+  border:1px solid #e0e9e3!important;border-radius:15px!important;
+  box-shadow:0 3px 10px #1b39260d!important;margin:8px 0!important;
+}
+#detail.active .txrow:active{background:#f3faf5!important}
+@media(max-width:380px){
+ body:has(#detail.active) header .header-client-name{font-size:13px!important}
+ #detail.active .client-operations-row{gap:3px!important}
+ #detail.active .client-operations-row .client-tools{flex-basis:28%!important;width:28%!important}
+ #detail.active .client-operations-row .transactions-head{flex:1 1 72%!important;gap:2px!important}
+ #detail.active .client-operations-row .transactions-title{font-size:10px!important}
+ #detail.active .client-operations-row .filters{gap:2px!important}
+ #detail.active .client-operations-row .filters select{font-size:10px!important;padding:3px 2px!important}
+}
+
+
+/* Final adjustment: center the customer name horizontally in the app header. */
+body:has(#detail.active) header{position:fixed!important}
+body:has(#detail.active) header .header-client-name{
+  display:block!important;position:absolute!important;left:50%!important;right:auto!important;
+  top:calc(50% + 15px)!important;transform:translate(-50%,-50%)!important;
+  width:calc(100% - 150px)!important;max-width:calc(100% - 150px)!important;
+  margin:0!important;padding:0!important;text-align:center!important;
+  align-self:auto!important;direction:rtl!important;white-space:nowrap!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;
+}
+
+
+/* Latest refinement: compact, readable account rows and centered customer heading */
+@media (max-width: 699px) {
+  #home .list { margin-top: 10px !important; }
+  #home .account {
+    min-height: 54px !important;
+    padding: 5px 7px !important;
+    gap: 5px !important;
+    border-bottom: 1px solid #b8c5bd !important;
+    background: rgba(255,255,255,.20) !important;
+  }
+  #home .account + .account { margin-top: 2px !important; }
+  #home .account .date { font-size: clamp(12px,3.2vw,15px) !important; }
+  #home .account .name { font-size: clamp(17px,4.4vw,21px) !important; line-height: 1.15 !important; }
+  #home .account .amount { font-size: clamp(16px,4.2vw,21px) !important; }
+  #home .add { padding: 12px 10px !important; font-size: clamp(19px,4.8vw,24px) !important; }
+}
+/* On the customer screen, keep the app title above a medium-sized name centered across the screen. */
+body:has(#detail.active) header { position:relative !important; height:82px !important; min-height:82px !important; justify-content:center !important; padding:5px 48px !important; }
+body:has(#detail.active) header .header-title {
+  width:100% !important; min-width:0 !important; flex:1 1 100% !important;
+  align-items:center !important; justify-content:center !important; text-align:center !important;
+  gap:3px !important;
+}
+body:has(#detail.active) header .header-title h1 {
+  width:100% !important; text-align:center !important; font-size:clamp(16px,4.3vw,21px) !important;
+}
+body:has(#detail.active) header .header-client-name {
+  display:block !important; width:100% !important; max-width:100% !important;
+  text-align:center !important; align-self:center !important;
+  font-size:clamp(15px,3.9vw,19px) !important; line-height:1.15 !important;
+}
+body:has(#detail.active) header .tools { position:absolute !important; right:9px !important; top:50% !important; transform:translateY(-50%) !important; }
+body:has(#detail.active) { --app-header-height:82px !important; }
+@media(max-height:650px) { body:has(#detail.active) { --app-header-height:74px !important; } body:has(#detail.active) header { height:74px !important; min-height:74px !important; } }
+
+
+
+/* الإصلاح المعتمد: وضوح وتوازن دون تداخل أو تغيير وظائف */
+@media (max-width:699px){
+  #home .list{display:flex!important;flex-direction:column!important;gap:6px!important;margin-top:10px!important}
+  #home .account{
+    direction:rtl!important;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,.9fr)!important;
+    grid-template-areas:"date name amount"!important;
+    align-items:center!important;gap:6px!important;
+    min-height:72px!important;height:auto!important;
+    padding:9px 10px!important;margin:0!important;
+    border:1px solid #dce7e0!important;border-radius:15px!important;
+    background:linear-gradient(145deg,#fff,#f8fbf9)!important;
+    box-shadow:0 2px 7px #193d2b0b!important;
+  }
+  #home .date{grid-area:date!important;text-align:right!important;font-size:clamp(13px,3.6vw,16px)!important;line-height:1.2!important;white-space:nowrap!important}
+  #home .name{grid-area:name!important;text-align:center!important;font-size:clamp(19px,5vw,24px)!important;line-height:1.2!important;font-weight:800!important;overflow-wrap:anywhere!important}
+  #home .amount{grid-area:amount!important;justify-content:flex-start!important;text-align:left!important;font-size:clamp(18px,4.7vw,22px)!important;line-height:1.2!important;white-space:nowrap!important}
+}
+/* عنوان التطبيق واسم العميل في موضعهما داخل الشريط العلوي، لا فوق بطاقة الرصيد */
+body:has(#detail.active) header{
+  position:relative!important;display:flex!important;align-items:center!important;
+  justify-content:center!important;width:100%!important;
+  height:82px!important;min-height:82px!important;padding:6px 52px!important;
+  box-sizing:border-box!important;z-index:25!important;
+}
+body:has(#detail.active) header .header-title{
+  display:flex!important;flex:1 1 auto!important;width:100%!important;min-width:0!important;
+  flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:4px!important;text-align:center!important;direction:rtl!important;
+}
+body:has(#detail.active) header .header-title h1{
+  display:block!important;width:100%!important;margin:0!important;
+  text-align:center!important;white-space:nowrap!important;
+  font-size:clamp(17px,4.5vw,22px)!important;line-height:1.15!important;
+}
+body:has(#detail.active) header .header-client-name{
+  display:block!important;position:static!important;transform:none!important;
+  width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;
+  align-self:center!important;text-align:center!important;direction:rtl!important;
+  font-size:clamp(15px,4vw,19px)!important;font-weight:700!important;
+  line-height:1.15!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+body:has(#detail.active) header .tools{
+  position:absolute!important;right:9px!important;top:50%!important;transform:translateY(-50%)!important;
+  display:flex!important;align-items:center!important;gap:7px!important;z-index:3!important;
+}
+body:has(#detail.active){--app-header-height:82px!important}
+@media(max-height:650px){body:has(#detail.active){--app-header-height:74px!important}body:has(#detail.active) header{height:74px!important;min-height:74px!important}}
+/* إبقاء الرصيد والوارد والمنصرف منفصلة وواضحة، مع الاحتفاظ بشكل الزرين */
+#detail.active{top:var(--app-header-height)!important;overflow:hidden!important}
+#detail.active .detail-fixed{
+  flex:0 0 30%!important;height:30%!important;max-height:none!important;min-height:158px!important;
+  overflow:visible!important;display:flex!important;flex-direction:column!important;
+  justify-content:flex-start!important;padding:5px 0 7px!important;
+  box-sizing:border-box!important;z-index:8!important;
+}
+#detail.active .summary{flex:0 0 auto!important;margin:3px 0 6px!important;gap:5px!important}
+#detail.active .sumcard.balance{min-height:54px!important;padding:6px 12px!important;border-radius:15px!important}
+#detail.active .actions{flex:0 0 auto!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin:4px 0 5px!important}
+#detail.active .actions .action{display:block!important;min-height:42px!important;padding:7px 8px!important;border-radius:14px!important;font-size:clamp(17px,4.5vw,21px)!important;box-shadow:0 4px 10px #203d3020!important}
+#detail.active .client-operations-row{flex:0 0 auto!important;margin:5px 0 3px!important;min-height:34px!important}
+#detail.active .transactions-scroll{flex:1 1 70%!important;height:70%!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important}
+@media(max-height:650px){#detail.active .detail-fixed{flex-basis:34%!important;height:34%!important;min-height:150px!important}#detail.active .transactions-scroll{flex-basis:66%!important;height:66%!important}}
+
+
+
+/* FINAL CORRECTION — readable home rows and a non-overlapping customer screen */
+/* Home: date at right, customer centered, amount at left; moderate typography. */
+#home .list{display:flex!important;flex-direction:column!important;gap:8px!important;margin-top:12px!important}
+#home .account{
+  direction:rtl!important;display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr)!important;
+  grid-template-areas:"date name amount"!important;
+  align-items:center!important;gap:8px!important;
+  min-height:76px!important;height:auto!important;
+  padding:10px 12px!important;margin:0!important;
+  border:1px solid #dce7df!important;border-radius:16px!important;
+  background:#fff!important;box-shadow:0 2px 8px #1d49300d!important;
+}
+#home .account .date{grid-area:date!important;text-align:right!important;direction:rtl!important;font-size:clamp(13px,3.5vw,16px)!important;font-weight:600!important;line-height:1.25!important;white-space:nowrap!important;color:#65736b!important}
+#home .account .name{grid-area:name!important;text-align:center!important;font-size:clamp(18px,4.8vw,23px)!important;font-weight:700!important;line-height:1.25!important;overflow-wrap:anywhere!important;color:#263a30!important}
+#home .account .amount{grid-area:amount!important;display:block!important;text-align:left!important;direction:ltr!important;font-size:clamp(17px,4.5vw,22px)!important;font-weight:800!important;line-height:1.25!important;white-space:nowrap!important;color:inherit!important}
+#home .account .amount.good:before,#home .account .amount.bad:before,#home .account .amount.neutral:before{display:none!important;content:none!important}
+@media(max-width:370px){
+ #home .account{grid-template-columns:minmax(0,.95fr) minmax(0,1.2fr) minmax(0,.95fr)!important;min-height:70px!important;padding:8px 8px!important;gap:5px!important}
+ #home .account .date{font-size:12px!important}
+ #home .account .name{font-size:17px!important}
+ #home .account .amount{font-size:16px!important}
+}
+
+/* Header: keep the app title and customer name inside the header, never overlay balance. */
+:root{--app-header-height:82px!important}
+body{padding-top:var(--app-header-height)!important}
+header{
+ position:fixed!important;top:0!important;right:0!important;left:0!important;
+ height:var(--app-header-height)!important;min-height:var(--app-header-height)!important;
+ padding:7px 12px!important;display:flex!important;align-items:center!important;
+ justify-content:space-between!important;gap:8px!important;z-index:30!important;
+}
+header .header-title{
+ display:flex!important;flex:1 1 auto!important;min-width:0!important;
+ flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:4px!important;text-align:center!important;direction:rtl!important;
+}
+header .header-title h1{
+ display:block!important;margin:0!important;max-width:100%!important;
+ font-size:clamp(18px,4.8vw,24px)!important;font-weight:800!important;
+ line-height:1.2!important;white-space:nowrap!important;text-align:center!important;
+}
+header .header-client-name{
+ display:none;position:static!important;transform:none!important;left:auto!important;right:auto!important;top:auto!important;
+ width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;
+ font-size:clamp(15px,4vw,19px)!important;font-weight:700!important;line-height:1.2!important;
+ text-align:center!important;direction:rtl!important;white-space:nowrap!important;
+ overflow:hidden!important;text-overflow:ellipsis!important;color:#315b45!important;
+}
+body:has(#detail.active) header .header-client-name{display:block!important}
+body:has(#detail.active) header .header-title{align-items:center!important;text-align:center!important}
+body:has(#detail.active) header .header-title h1{align-self:center!important;text-align:center!important}
+header .tools{display:flex!important;align-items:center!important;gap:7px!important;flex:0 0 auto!important}
+.header-back{display:none!important}
+body:has(#detail.active) header .header-back{display:inline-flex!important;align-items:center!important;justify-content:center!important}
+
+/* Customer screen: natural-height fixed controls; transaction list receives remaining space. */
+#detail.active{
+ position:fixed!important;top:var(--app-header-height)!important;right:0!important;bottom:0!important;left:0!important;
+ z-index:20!important;display:flex!important;flex-direction:column!important;
+ overflow:hidden!important;box-sizing:border-box!important;
+ padding:8px 10px max(8px,env(safe-area-inset-bottom))!important;gap:0!important;
+}
+#detail.active .detail-fixed{
+ flex:0 0 auto!important;width:100%!important;height:auto!important;max-height:none!important;min-height:0!important;
+ display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+ overflow:visible!important;position:relative!important;z-index:8!important;
+ padding:0 0 8px!important;border-bottom:1px solid #d9e8de!important;
+}
+#detail.active .backrow{display:none!important}
+#detail.active .summary{display:block!important;flex:0 0 auto!important;margin:5px 0 9px!important;gap:0!important}
+#detail.active .sumcard.balance{
+ position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ min-height:66px!important;height:auto!important;padding:9px 14px!important;border-radius:15px!important;
+}
+#detail.active .sumcard.balance .sumlabel{position:absolute!important;right:14px!important;left:auto!important;font-size:17px!important}
+#detail.active .sumcard.balance .sumvalue{position:static!important;transform:none!important;max-width:65%!important;font-size:clamp(24px,6vw,31px)!important;overflow-wrap:anywhere!important}
+#detail.active .actions{display:grid!important;grid-template-columns:1fr 1fr!important;flex:0 0 auto!important;gap:9px!important;margin:0 0 8px!important}
+#detail.active .actions .action{display:block!important;min-height:44px!important;height:auto!important;padding:8px 7px!important;border-radius:13px!important;font-size:clamp(18px,4.7vw,23px)!important;line-height:1.2!important}
+#detail.active .client-operations-row{
+ display:flex!important;align-items:center!important;flex:0 0 auto!important;
+ width:100%!important;min-width:0!important;gap:6px!important;margin:0!important;
+ position:relative!important;z-index:20!important;overflow:visible!important;direction:rtl!important;
+}
+#detail.active .client-operations-row .client-tools{position:relative!important;flex:0 0 29%!important;width:29%!important;min-width:0!important;margin:0!important;z-index:30!important}
+#detail.active .client-operations-row .client-tools>.soft-btn{
+ display:block!important;width:100%!important;min-width:0!important;min-height:38px!important;
+ padding:6px 4px!important;border-radius:10px!important;font:700 clamp(11px,3vw,14px) Tahoma!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+#detail.active .client-operations-row .transactions-head{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ flex:1 1 71%!important;width:auto!important;min-width:0!important;gap:5px!important;
+ margin:0!important;padding:0!important;flex-wrap:nowrap!important;position:static!important;
+}
+#detail.active .client-operations-row .transactions-toolbar{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;min-width:0!important}
+#detail.active .client-operations-row .transactions-title{font-size:clamp(12px,3.3vw,16px)!important;line-height:1.2!important;white-space:nowrap!important;color:#245b40!important;font-weight:800!important}
+#detail.active .client-operations-row .filters{display:flex!important;align-items:center!important;gap:4px!important;flex:1 1 auto!important;min-width:0!important}
+#detail.active .client-operations-row .filters select{flex:1 1 0!important;width:50%!important;min-width:0!important;max-width:none!important;height:36px!important;min-height:36px!important;padding:4px!important;font:12px Tahoma!important;border-radius:9px!important}
+#detail.active .client-operations-row .client-export-menu{
+ display:none;position:absolute!important;top:calc(100% + 5px)!important;right:0!important;left:auto!important;
+ width:min(78vw,270px)!important;max-height:55vh!important;overflow-y:auto!important;
+ background:#fff!important;border:1px solid #d5e2da!important;border-radius:13px!important;
+ padding:7px!important;box-shadow:0 8px 24px #142c1f35!important;z-index:100!important;
+}
+#detail.active .client-operations-row .client-export-menu.show{display:block!important}
+#detail.active .client-operations-row .client-export-menu button{display:block!important;width:100%!important;min-height:44px!important;padding:11px 10px!important;text-align:right!important;background:#fff!important;color:#222!important;font:15px Tahoma!important;border:0!important;border-radius:8px!important}
+#detail.active .transactions-scroll{
+ position:relative!important;z-index:1!important;flex:1 1 auto!important;
+ width:100%!important;height:auto!important;max-height:none!important;min-height:0!important;
+ overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;
+ overscroll-behavior:contain!important;padding:7px 2px 8px!important;
+}
+#detail.active .transactions-scroll #transactions{padding:0 0 12px!important}
+#detail.active .txrow{margin:7px 0!important}
+@media(max-width:380px){
+ :root{--app-header-height:78px!important}
+ header .header-title h1{font-size:17px!important}
+ header .header-client-name{font-size:14px!important}
+ #detail.active{padding-right:7px!important;padding-left:7px!important}
+ #detail.active .sumcard.balance{min-height:60px!important}
+ #detail.active .sumcard.balance .sumlabel{font-size:15px!important;right:10px!important}
+ #detail.active .actions .action{min-height:41px!important;font-size:17px!important}
+ #detail.active .client-operations-row{gap:4px!important}
+ #detail.active .client-operations-row .client-tools{flex-basis:28%!important;width:28%!important}
+ #detail.active .client-operations-row .transactions-head{flex-basis:72%!important;gap:3px!important}
+ #detail.active .client-operations-row .transactions-title{font-size:11px!important}
+ #detail.active .client-operations-row .filters{gap:3px!important}
+ #detail.active .client-operations-row .filters select{font-size:10px!important;padding:3px 2px!important}
+}
+
+
+/* التعديل المطلوب: رفع عنوان التطبيق واسم العميل، وإبقاء الرصيد وحركته أسفل العنوان مباشرة */
+:root{--app-header-height:70px!important}
+header{height:70px!important;min-height:70px!important;padding:4px 12px!important}
+header .header-title{gap:2px!important;transform:translateY(-2px)!important}
+header .header-title h1{font-size:clamp(17px,4.5vw,22px)!important;line-height:1.12!important}
+header .header-client-name{font-size:clamp(14px,3.8vw,18px)!important;line-height:1.12!important}
+body:has(#detail.active){--app-header-height:70px!important}
+body:has(#detail.active) header{height:70px!important;min-height:70px!important;padding-top:3px!important;padding-bottom:5px!important}
+body:has(#detail.active) header .header-title{gap:2px!important;transform:translateY(-2px)!important}
+#detail.active{top:var(--app-header-height)!important}
+/* بطاقة الرصيد تبقى في أول مساحة شاشة العميل، وتظهر حركة الوارد والمنصرف تحتها مباشرة */
+#detail.active .detail-fixed{padding-top:2px!important}
+#detail.active .summary{margin-top:2px!important;margin-bottom:7px!important}
+#detail.active .sumcard.balance{min-height:64px!important}
+#detail.active .actions{margin-top:0!important;margin-bottom:7px!important}
+/* رصيد العميل في الواجهة الرئيسية: له أخضر، وعليه أحمر، مع وضوح أعلى */
+#home .account .amount.good{color:#128344!important;font-weight:900!important;text-shadow:0 0 .2px currentColor!important}
+#home .account .amount.bad{color:#d12f35!important;font-weight:900!important;text-shadow:0 0 .2px currentColor!important}
+#home .account .amount.neutral{color:#555!important;font-weight:800!important}
+@media(max-width:380px){
+ :root{--app-header-height:68px!important}
+ body:has(#detail.active){--app-header-height:68px!important}
+ header,body:has(#detail.active) header{height:68px!important;min-height:68px!important}
+ header .header-title h1{font-size:16px!important}
+ header .header-client-name{font-size:13px!important}
+ #detail.active .sumcard.balance{min-height:60px!important}
+}
+
+
+/* Corrected customer layout — inserted into the actual page stylesheet */
+body:has(#detail.active) { --app-header-height: 82px !important; }
+body:has(#detail.active) header {
+  position: fixed !important; top: 0 !important; right: 0 !important; left: 0 !important;
+  z-index: 40 !important; height: 82px !important; min-height: 82px !important;
+  box-sizing: border-box !important; display: flex !important; align-items: center !important;
+}
+body:has(#detail.active) header .header-title {
+  display: flex !important; flex-direction: column !important; align-items: center !important;
+  justify-content: center !important; gap: 3px !important; width: 100% !important;
+  min-width: 0 !important; flex: 1 1 100% !important; text-align: center !important;
+}
+body:has(#detail.active) header .header-title h1 {
+  width: 100% !important; margin: 0 !important; text-align: center !important;
+  line-height: 1.15 !important; font-size: clamp(16px,4.3vw,21px) !important;
+}
+body:has(#detail.active) header .header-client-name {
+  display: block !important; position: static !important; transform: none !important;
+  width: 100% !important; max-width: 100% !important; margin: 0 !important;
+  text-align: center !important; align-self: center !important;
+  font-size: clamp(15px,3.9vw,19px) !important; line-height: 1.15 !important;
+}
+body:has(#detail.active) header .tools {
+  position: absolute !important; right: 9px !important; top: 50% !important;
+  transform: translateY(-50%) !important;
+}
+#detail.active {
+  display: flex !important; position: fixed !important;
+  top: var(--app-header-height) !important; right: 0 !important; bottom: 0 !important; left: 0 !important;
+  z-index: 20 !important; flex-direction: column !important; overflow: hidden !important;
+  box-sizing: border-box !important; padding: 8px 10px max(8px,env(safe-area-inset-bottom)) !important;
+}
+#detail.active .detail-fixed {
+  display: flex !important; flex: 0 0 auto !important; flex-direction: column !important;
+  width: 100% !important; height: auto !important; min-height: 0 !important; max-height: none !important;
+  overflow: visible !important; box-sizing: border-box !important;
+  padding: 5px 0 8px !important; border: 0 !important; background: var(--bg) !important;
+}
+#detail.active .detail-fixed .backrow { display: none !important; }
+#detail.active .detail-fixed .summary {
+  display: block !important; flex: 0 0 auto !important; width: 100% !important;
+  margin: 0 0 9px !important; padding: 0 !important;
+}
+#detail.active .detail-fixed .sumcard.balance {
+  display: flex !important; position: relative !important; width: 100% !important;
+  height: 78px !important; min-height: 78px !important; max-height: 78px !important;
+  box-sizing: border-box !important; margin: 0 !important; padding: 8px 18px !important;
+  border: 1px solid #c8e5d0 !important; border-radius: 18px !important;
+  background: #e8f5eb !important; box-shadow: 0 2px 8px rgba(34,91,55,.07) !important;
+  align-items: center !important; justify-content: center !important; overflow: hidden !important;
+}
+#detail.active .detail-fixed .sumcard.balance .sumlabel {
+  display: block !important; position: absolute !important; right: 18px !important; left: auto !important;
+  top: 50% !important; transform: translateY(-50%) !important; margin: 0 !important;
+  color: #315b40 !important; font-size: 19px !important; font-weight: 800 !important;
+  line-height: 1.2 !important; text-align: right !important;
+}
+#detail.active .detail-fixed .sumcard.balance .sumvalue {
+  display: block !important; position: absolute !important; left: 50% !important; right: auto !important;
+  top: 50% !important; transform: translate(-50%,-50%) !important; max-width: 58% !important;
+  margin: 0 !important; color: #176b36 !important; font-size: clamp(27px,7vw,34px) !important;
+  font-weight: 900 !important; line-height: 1.1 !important; text-align: center !important; direction: ltr !important;
+}
+#detail.active .detail-fixed .actions {
+  display: grid !important; flex: 0 0 auto !important; grid-template-columns: 1fr 1fr !important;
+  gap: 9px !important; margin: 0 !important; padding: 0 !important;
+}
+#detail.active .detail-fixed .action { min-height: 42px !important; padding: 7px 8px !important; }
+#detail.active .detail-fixed .client-operations-row { flex: 0 0 auto !important; margin-top: 9px !important; }
+#detail.active .transactions-scroll {
+  display: block !important; flex: 1 1 0 !important; height: auto !important;
+  min-height: 0 !important; max-height: none !important; width: 100% !important;
+  overflow-y: auto !important; overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important; overscroll-behavior: contain !important;
+}
+@media (max-height: 650px) {
+  body:has(#detail.active) { --app-header-height: 74px !important; }
+  body:has(#detail.active) header { height: 74px !important; min-height: 74px !important; }
+  #detail.active .detail-fixed .sumcard.balance { height: 70px !important; min-height: 70px !important; max-height: 70px !important; }
+}
+
+
+/* Reports behave like a spreadsheet: scroll in both directions without squeezing numbers vertically. */
+#reportOverlay .report-preview{overflow:auto!important;overflow-x:auto!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior:contain;}
+#reportOverlay .report-preview table{width:max-content!important;min-width:760px!important;max-width:none!important;table-layout:auto;}
+#reportOverlay .report-preview th,#reportOverlay .report-preview td{white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;min-width:86px;padding:10px 12px!important;vertical-align:middle;}
+#reportOverlay .report-preview th{background:#e2eee7;color:#244d38;font-weight:800;}
+#reportOverlay .report-preview td:nth-child(1){min-width:105px;}
+#reportOverlay .report-preview td:last-child{min-width:125px;}
+@media(max-width:420px){#reportOverlay .report-preview table{min-width:720px!important;}#reportOverlay .report-preview th,#reportOverlay .report-preview td{padding:9px 10px!important;font-size:14px;}}
+
+</style>
+<style id="shami-drawer-logo-style">
+.side-drawer .drawer-head{position:relative;isolation:isolate;min-height:126px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;overflow:hidden;background-color:#08764a;background-image:linear-gradient(125deg,rgba(5,91,54,.76),rgba(7,116,72,.82)),url('drawer-logo.webp');background-repeat:no-repeat;background-position:center,center 42%;background-size:cover,150px auto;}
+.side-drawer .drawer-head strong{position:relative;z-index:1;max-width:calc(100% - 56px);text-shadow:0 1px 3px #073d2a;}
+.side-drawer .drawer-head button{position:relative;z-index:2;flex:0 0 42px;}
+.side-drawer .drawer-head strong:before{background:#ffffff30;}
+</style>
+
+<!-- Shami v17: final compact account-list layout -->
+<style id="shami-v17-compact-account-layout">
+@media (max-width: 699px) {
+  #home .list { display:flex !important; flex-direction:column !important; gap:6px !important; margin-top:10px !important; }
+  #home .account {
+    direction:rtl !important; display:grid !important;
+    grid-template-columns:minmax(0,.95fr) minmax(0,1.25fr) minmax(0,.9fr) !important;
+    grid-template-areas:"date name amount" !important;
+    align-items:center !important; gap:5px !important; min-height:64px !important;
+    padding:7px 9px !important; margin:0 !important;
+    border:1px solid #dce7e0 !important; border-radius:13px !important;
+    background:#fff !important; box-shadow:0 2px 6px #193d2b0d !important;
+  }
+  #home .account .date { grid-area:date !important; text-align:right !important; font-size:clamp(12px,3.2vw,15px) !important; white-space:nowrap !important; }
+  #home .account .name { grid-area:name !important; text-align:center !important; font-size:clamp(17px,4.4vw,21px) !important; line-height:1.2 !important; font-weight:800 !important; }
+  #home .account .amount { grid-area:amount !important; direction:ltr !important; text-align:left !important; justify-content:flex-start !important; font-size:clamp(17px,4.4vw,21px) !important; font-weight:900 !important; white-space:nowrap !important; }
+}
+</style>
+</head>
+<body>
+<header><div class="header-title"><h1>الشامي - المحاسبة المالية</h1><div class="header-client-name" id="detailName"></div></div><div class="tools"><button class="back header-back" id="back" type="button" title="العودة" aria-label="العودة">‹</button><button class="tool" id="menuBtn" title="القائمة الرئيسية" aria-label="القائمة الرئيسية">☰</button></div></header>
+<main>
+<section id="home"><button class="add" id="open">＋ إضافة اسم جديد</button><div class="list" id="list"></div></section>
+<section id="detail">
+<div class="detail-fixed">
+<div class="backrow" aria-hidden="true"></div>
+<div class="summary"><div class="sumcard balance"><div class="sumlabel">الرصيد</div><div class="sumvalue" id="balance">0</div></div></div>
+<div class="actions"><button class="action income" id="income">↓ وارد</button><button class="action expense" id="expense">↑ منصرف</button></div>
+<div class="client-operations-row">
+<div class="client-tools"><button id="clientExportBtn" class="soft-btn" type="button" aria-haspopup="true" aria-expanded="false">مشاركة وتصدير ▾</button><div id="clientExportMenu" class="client-export-menu"><button data-client-export="pdf">تصدير كشف PDF</button><button data-client-export="excel">تصدير كشف Excel</button><button data-client-export="whatsapp">مشاركة عبر واتساب</button></div></div>
+<div class="transactions-head"><div class="transactions-toolbar"><div class="transactions-title">سجل الحركات</div></div><div class="filters"><select id="typeFilter" aria-label="تصفية الحركة"><option value="all">الحركة</option><option value="in">ما له</option><option value="out">ما عليه</option></select><select id="categoryFilter" aria-label="تصفية المجال"><option value="all">المجالات</option></select></div></div>
+</div>
+</div>
+<div class="transactions-scroll" id="transactionsScroll"><div id="transactions"></div></div>
+</section>
+</main>
+<div class="overlay" id="overlay"><section class="modal" role="dialog" aria-modal="true"><h2 id="modalTitle">إضافة اسم جديد</h2><form id="form"><div class="field"><label for="name">الاسم</label><input id="name" required maxlength="70" placeholder="اكتب الاسم"></div><div class="buttons"><button class="save" type="submit">حفظ</button><button class="cancel" type="button" id="close">إلغاء</button></div></form></section></div>
+<div class="overlay" id="txOverlay"><section class="modal" role="dialog" aria-modal="true"><h2 id="txTitle">إضافة حركة</h2><form id="txForm"><div class="field"><label for="txAmount">المبلغ</label><div class="amount-entry"><input id="txAmount" type="number" min="0.01" step="0.01" required placeholder="اكتب المبلغ"><button type="button" id="calcOpen" class="calc-open">آلة حاسبة</button></div></div><div class="field"><label for="txDetails">الملاحظة أو التفاصيل</label><textarea id="txDetails" maxlength="250" placeholder="اكتب التفاصيل"></textarea></div><div class="field"><label for="txCategory">المجال أو التصنيف</label><select id="txCategory" required><option value="">اختر التصنيف</option></select></div><div class="field"><label for="txDate">التاريخ</label><input id="txDate" type="date" required></div><div class="buttons"><button class="save" type="submit">حفظ الحركة</button><button class="cancel" type="button" id="txClose">إلغاء</button></div></form></section></div>
+
+<nav id="sideDrawer" class="side-drawer" aria-label="القائمة الرئيسية">
+ <div class="drawer-head"><strong>الشامي للمحاسبة المالية</strong><button id="drawerClose" type="button">×</button></div>
+ <button data-menu="profile"><span class="drawer-icon">◉</span><span>البيانات الشخصية</span></button><button data-menu="categories"><span class="drawer-icon">▦</span><span>إدارة التصنيفات</span></button><button data-menu="home"><span class="drawer-icon">⌂</span><span>الانتقال إلى الشاشة الرئيسية</span></button><button data-menu="reports"><span class="drawer-icon">▤</span><span>التقارير والتصدير</span></button><button data-menu="summary"><span class="drawer-icon">▥</span><span>ملخص الحسابات</span></button><button data-menu="settings"><span class="drawer-icon">⚙</span><span>الإعدادات</span></button>
+ <div class="drawer-sep"></div><div class="drawer-label">حفظ واسترجاع البيانات</div><button data-menu="backup"><span class="drawer-icon">↓</span><span>حفظ نسخة احتياطية</span></button><button data-menu="restore"><span class="drawer-icon">↑</span><span>استرجاع نسخة احتياطية</span></button><input id="restoreFile" type="file" accept="application/json,.json" hidden>
+ <div class="drawer-sep"></div><button data-menu="about"><span class="drawer-icon">ⓘ</span><span>حول التطبيق</span></button>
+</nav><div id="drawerShade" class="drawer-shade"></div>
+<div class="overlay" id="categoryOverlay"><section class="modal"><div class="screen-heading"><button type="button" class="screen-back" data-back="categoryOverlay">‹ رجوع</button><h2>إدارة التصنيفات</h2></div><form id="categoryForm"><div class="field"><label for="newCategory">اسم التصنيف الجديد</label><input id="newCategory" maxlength="70" placeholder="اكتب اسم التصنيف" required></div><button class="save full-btn" type="submit">إضافة التصنيف</button></form><div id="categoryList" class="category-list"></div><div class="buttons"><button class="cancel" type="button" data-close="categoryOverlay">إغلاق</button></div></section></div>
+<div class="overlay" id="calcOverlay"><section class="modal calc-modal"><h2>الآلة الحاسبة</h2><input id="calcDisplay" class="calc-display" readonly value="0"><div class="calc-grid"><button data-calc="7">7</button><button data-calc="8">8</button><button data-calc="9">9</button><button data-calc="÷">÷</button><button data-calc="4">4</button><button data-calc="5">5</button><button data-calc="6">6</button><button data-calc="×">×</button><button data-calc="1">1</button><button data-calc="2">2</button><button data-calc="3">3</button><button data-calc="-">−</button><button data-calc="0">0</button><button data-calc=".">.</button><button data-calc="clear">مسح</button><button data-calc="+">+</button><button data-calc="back">⌫</button><button data-calc="=">=</button></div><div class="buttons"><button class="save" id="calcUse" type="button">استخدام الناتج</button><button class="cancel" type="button" data-close="calcOverlay">إغلاق</button></div></section></div>
+<div class="overlay" id="reportOverlay"><section class="modal report-modal" role="dialog" aria-modal="true"><div class="screen-heading"><button type="button" class="screen-back" data-back="reportOverlay">‹ رجوع</button><h2>التقارير والتصدير</h2></div><div class="field"><label for="reportScope">نطاق التقرير</label><select id="reportScope"><option value="all">جميع الحسابات</option><option value="current">الحساب الحالي</option></select></div><div class="field"><label for="reportType">نوع التقرير</label><select id="reportType"><option value="totals">إجمالي التصنيفات</option><option value="monthly">التفصيل الشهري للتصنيف الحالي</option><option value="period">تقرير فترة محددة</option><option value="transactions">كشف تفصيلي بالحركات</option></select></div><div class="field" id="reportCategoryWrap"><label for="reportCategory">التصنيف</label><select id="reportCategory"><option value="all">كل التصنيفات</option></select></div><div class="field" id="reportDates"><label>الفترة</label><input id="reportFrom" type="date"><input id="reportTo" type="date" style="margin-top:8px"></div><div id="reportPreview" class="report-preview">اختر نوع التقرير ثم اضغط عرض التقرير.</div><div class="buttons"><button class="save" id="showReport" type="button">عرض التقرير</button><button class="cancel" type="button" data-close="reportOverlay">إغلاق</button></div><div class="buttons"><button class="soft-btn" id="reportPdf" type="button">PDF</button><button class="soft-btn" id="reportExcel" type="button">Excel</button></div></section></div>
+<div class="overlay" id="summaryOverlay"><section class="modal"><div class="screen-heading"><button type="button" class="screen-back" data-back="summaryOverlay">‹ رجوع</button><h2 id="summaryTitle">ملخص الحسابات</h2></div><div id="summaryContent" class="summary-report"></div></section></div>
+<div class="overlay" id="profileOverlay"><section class="modal"><div class="screen-heading"><button type="button" class="screen-back" data-back="profileOverlay">‹ رجوع</button><h2>البيانات الشخصية</h2></div><form id="profileForm"><div class="field"><label for="ownerName">الاسم</label><input id="ownerName" maxlength="80" placeholder="اسم صاحب الحساب"></div><div class="field"><label for="ownerPhone">رقم التواصل</label><input id="ownerPhone" maxlength="30" placeholder="اختياري"></div><div class="buttons"><button class="save" type="submit">حفظ</button><button class="cancel" type="button" data-close="profileOverlay">إغلاق</button></div></form></section></div>
+<div class="overlay" id="settingsOverlay"><section class="modal"><div class="screen-heading"><button type="button" class="screen-back" data-back="settingsOverlay">‹ رجوع</button><h2>الإعدادات</h2></div><p>إعدادات البرنامج وإدارة الحماية والتصنيفات.</p><div class="settings-actions"><button type="button" class="soft-btn" id="passwordSettingsBtn">كلمة المرور</button><button type="button" class="soft-btn" id="settingsCategoriesBtn">التصنيفات</button><button type="button" class="soft-btn" id="settingsBackup">حفظ نسخة احتياطية</button></div></section></div>
+<div class="overlay" id="passwordModeOverlay"><section class="modal"><div class="screen-heading"><button type="button" class="screen-back" data-back="passwordModeOverlay">‹ رجوع</button><h2>كلمة المرور</h2></div><p id="passwordModeStatus" class="hint"></p><div class="settings-actions"><button type="button" class="soft-btn" id="protectedModeBtn">نمط محمي</button><button type="button" class="soft-btn" id="unprotectedModeBtn">نمط غير محمي</button></div></section></div>
+<div class="overlay" id="setPasswordOverlay"><section class="modal"><div class="screen-heading"><button type="button" class="screen-back" data-back="setPasswordOverlay">‹ رجوع</button><h2>تعيين كلمة المرور</h2></div><form id="setPasswordForm"><div class="field"><label for="newAppPassword">كلمة المرور الجديدة</label><input id="newAppPassword" type="password" minlength="4" maxlength="32" autocomplete="new-password" required placeholder="أدخل 4 أحرف أو أرقام على الأقل"></div><div class="field"><label for="confirmAppPassword">تأكيد كلمة المرور</label><input id="confirmAppPassword" type="password" minlength="4" maxlength="32" autocomplete="new-password" required placeholder="أعد كتابة كلمة المرور"></div><p class="hint">الحماية هنا قفل محلي داخل التطبيق على هذا الجهاز، وليست تشفيرًا للبيانات.</p><div class="buttons"><button class="save" type="submit">حفظ كلمة المرور</button></div></form></section></div>
+<div class="overlay" id="aboutOverlay"><section class="modal"><div class="screen-heading"><button type="button" class="screen-back" data-back="aboutOverlay">‹ رجوع</button><h2>حول التطبيق</h2></div><p>الشامي للمحاسبة المالية — برنامج لتنظيم الحسابات والحركات والتصنيفات وإعداد الكشوف والتقارير.</p><h3 class="about-subtitle">إرشادات الاستخدام</h3><ol class="guide-list"><li>اضغط «إضافة اسم جديد» لإنشاء حساب.</li><li>افتح الحساب ثم اختر «وارد» أو «منصرف» لتسجيل الحركة.</li><li>حدد التصنيف والتاريخ، واكتب الملاحظة عند الحاجة.</li><li>اضغط مطولًا على الحساب أو الحركة لعرض التعديل والحذف.</li><li>من «التقارير والتصدير» اعرض التقرير ثم صدّره إلى Excel أو PDF.</li><li>احفظ نسخة احتياطية دوريًا، خصوصًا قبل تحديث البرنامج أو تغيير الجهاز.</li></ol><h3 class="about-subtitle">برامج الشامي</h3><div class="program-list"><div>الشامي – إدارة الصفوف المدرسية</div><div>الشامي – مصاريفي</div><div>الشامي – ديوني</div><div>الشامي – الرصيد والبطاقات</div></div></section></div>
+
+<div class="overlay" id="appLockOverlay" style="z-index:220"><section class="modal"><h2>الشامي للمحاسبة المالية</h2><p class="hint">أدخل كلمة المرور لفتح البرنامج.</p><form id="appUnlockForm"><div class="field"><label for="unlockPassword">كلمة المرور</label><input id="unlockPassword" type="password" autocomplete="current-password" required></div><div class="buttons"><button class="save" type="submit">فتح البرنامج</button></div><p id="unlockError" class="hint" style="color:#b4232d;display:none">كلمة المرور غير صحيحة.</p></form></section></div>
+<div class="overlay" id="choiceOverlay"><section class="modal choice-modal" role="dialog" aria-modal="true"><h2 id="choiceTitle">خيارات</h2><p class="choice-subtitle" id="choiceSubtitle">اختر الإجراء</p><div class="choice-actions" id="choiceActions"></div></section></div>
+<script>
+const $=id=>document.getElementById(id),home=$('home'),detail=$('detail'),list=$('list'),overlay=$('overlay'),txOverlay=$('txOverlay');
+let accounts=[],activeId=null,pendingType='in',editingAccountId=null,editingTxId=null,calcValue='0',reportHtml='',choiceType='',choiceId='';
+const storeKey='shami_financial_accounts_v1',catKey='shami_financial_categories_v1',profileKey='shami_financial_profile_v1';
+const screenStateKey='shami_financial_screen_state_v1';
+function saveScreenState(){try{localStorage.setItem(screenStateKey,JSON.stringify({screen:detail.classList.contains('active')?'detail':'home',activeId,typeFilter:$('typeFilter').value,categoryFilter:$('categoryFilter').value}))}catch(e){}}
+window.addEventListener('scroll',saveScreenState,{passive:true});window.addEventListener('pagehide',saveScreenState);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveScreenState()});
+const dateText=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const displayDate=v=>{if(!v)return '';if(/^\d{4}-\d\d-\d\d$/.test(v)){let p=v.split('-');return `${p[2]}/${p[1]}/${p[0]}`}return v};
+const fmt=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
+try{accounts=JSON.parse(localStorage.getItem(storeKey)||'[]')}catch(e){accounts=[]}
+accounts=accounts.map((a,i)=>{let tx=Array.isArray(a.transactions)?a.transactions:[];if(!Array.isArray(a.transactions)){let old=Number(a.amount||0);if(old!==0)tx.push({id:'legacy-'+i,type:a.status==='credit'?'in':'out',amount:Math.abs(old),details:'الرصيد السابق',category:'رصيد افتتاحي',date:a.date||displayDate(dateText())})}return {...a,id:a.id||('acct-'+Date.now()+'-'+i),transactions:tx.map((t,j)=>({...t,id:t.id||`tx-old-${i}-${j}`,category:(t.category||'عام').trim()||'عام'}))}});
+let categories=[];try{categories=JSON.parse(localStorage.getItem(catKey)||'[]')}catch(e){categories=[]}if(!Array.isArray(categories))categories=[];
+accounts.forEach(a=>(a.transactions||[]).forEach(t=>{let c=(t.category||'عام').trim()||'عام';if(!categories.includes(c))categories.push(c)}));if(!categories.length)categories=['عام'];
+function saveData(){try{localStorage.setItem(storeKey,JSON.stringify(accounts));localStorage.setItem(catKey,JSON.stringify(categories));return true}catch(e){alert('تعذر حفظ البيانات على الجهاز. لم يتم تأكيد حفظ التغيير؛ احفظ نسخة احتياطية وتحقق من مساحة التخزين.');return false}}
+function totals(a){let incoming=0,outgoing=0;for(const t of a.transactions||[]){if(t.type==='in')incoming+=Number(t.amount||0);else outgoing+=Number(t.amount||0)}return {incoming,outgoing,balance:incoming-outgoing,total:incoming+outgoing}}
+function dateKey(value){if(!value)return 0;let d;if(/^\d{4}-\d{2}-\d{2}$/.test(value))d=new Date(value+'T00:00:00');else{const p=value.split('/');d=p.length===3?new Date(Number(p[2]),Number(p[1])-1,Number(p[0])):new Date(value)}return Number.isNaN(d.getTime())?0:d.getTime()}
+function holdable(el,fn){let timer=null,held=false,startX=0,startY=0,lastFire=0;const clear=()=>{if(timer)clearTimeout(timer);timer=null;el.classList.remove('longpress')};const fire=()=>{if(Date.now()-lastFire<700)return;lastFire=Date.now();held=true;clear();fn()};const start=e=>{if(e.type==='mousedown'&&e.button!==0)return;if(e.touches&&e.touches.length!==1)return;clear();held=false;const p=e.touches?e.touches[0]:e;startX=p.clientX||0;startY=p.clientY||0;el.classList.add('longpress');timer=setTimeout(fire,650)};const move=e=>{if(!timer)return;const p=e.touches?e.touches[0]:e;if(Math.abs((p.clientX||0)-startX)>16||Math.abs((p.clientY||0)-startY)>16)clear()};el.addEventListener('touchstart',start,{passive:true});el.addEventListener('touchmove',move,{passive:true});el.addEventListener('touchend',clear,{passive:true});el.addEventListener('touchcancel',clear,{passive:true});el.addEventListener('mousedown',start);el.addEventListener('mousemove',move);el.addEventListener('mouseup',clear);el.addEventListener('mouseleave',clear);el.addEventListener('contextmenu',e=>{e.preventDefault();fire()});return ()=>held}
+
+function renderList(){list.innerHTML='';if(!accounts.length){list.innerHTML='<div class="empty">لا توجد أسماء حتى الآن<br>اضغط «إضافة اسم جديد» للبدء</div>';return}accounts.forEach(a=>{const s=totals(a),row=document.createElement('div');row.className='account';let suppress=false;row.addEventListener('click',()=>{if(suppress){suppress=false;return}openAccount(a.id)});holdable(row,()=>{suppress=true;accountMenu(a.id)});const amt=document.createElement('div');amt.className='amount '+(s.balance<0?'bad':s.balance>0?'good':'neutral');amt.textContent=fmt(s.balance);const nm=document.createElement('div');nm.className='name';nm.textContent=a.name;const dt=document.createElement('div');dt.className='date';dt.textContent=displayDate(a.date)||displayDate(dateText());row.append(dt,nm,amt);list.append(row)})}
+function openAccount(id){activeId=id;const a=accounts.find(x=>x.id===id);if(!a)return;home.classList.add('hidden');detail.classList.add('active');renderDetail();saveScreenState()}
+function showChoiceMenu(type,id){choiceType=type;choiceId=id;const a=type==='account'?accounts.find(x=>x.id===id):accounts.find(x=>x.id===activeId);if(!a)return;$('choiceTitle').textContent=type==='account'?'خيارات الحساب':'خيارات الحركة';$('choiceSubtitle').textContent=type==='account'?'حساب: '+a.name:'اختر ما تريد فعله بهذه الحركة';const actions=$('choiceActions');actions.innerHTML='';const add=(label,cls,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;if(cls)b.className=cls;b.addEventListener('click',()=>{ $('choiceOverlay').classList.remove('show');fn() });actions.append(b)};if(type==='account'){add('تعديل اسم الحساب','',()=>{editingAccountId=id;$('modalTitle').textContent='تعديل اسم الحساب';$('name').value=a.name;overlay.classList.add('show');$('name').focus()});add('حذف الحساب','danger',()=>deleteAccount(id));}else{const t=a.transactions.find(x=>x.id===id);if(!t)return;add('تعديل الحركة','',()=>openTx(t.type,id));add('حذف الحركة','danger',()=>deleteTransaction(id));}add('إلغاء','cancel-choice',()=>{});$('choiceOverlay').classList.add('show')}
+function accountMenu(id){showChoiceMenu('account',id)}
+function deleteAccount(id){const a=accounts.find(x=>x.id===id);if(!a)return;if((a.transactions||[]).length){if(!confirm('هذا الحساب يحتوي على عمليات. هل تريد حذف العمليات؟'))return;if(!confirm('هل أنت متأكد؟ سيتم حذف الحساب وجميع عملياته نهائيًا.'))return}else if(!confirm('هل أنت متأكد من حذف هذا الحساب؟'))return;accounts=accounts.filter(x=>x.id!==id);saveData();renderList();if(activeId===id){activeId=null;detail.classList.remove('active');home.classList.remove('hidden')}}
+function transactionMenu(id){showChoiceMenu('transaction',id)}
+function deleteTransaction(id){const a=accounts.find(x=>x.id===activeId);if(!a)return;const t=a.transactions.find(x=>x.id===id);if(!t)return;if(confirm('هل تريد حذف هذه الحركة؟')){a.transactions=a.transactions.filter(x=>x.id!==id);saveData();renderDetail();renderList()}}
+$('choiceOverlay').addEventListener('click',e=>{if(e.target===$('choiceOverlay'))$('choiceOverlay').classList.remove('show')});
+function renderDetail(){const a=accounts.find(x=>x.id===activeId);if(!a)return;$('detailName').textContent=a.name;const box=$('transactions');box.innerHTML='';const categoriesInAccount=[...new Set(a.transactions.map(t=>(t.category||'عام').trim()))].filter(Boolean);const cf=$('categoryFilter'),previous=cf.value;cf.innerHTML='<option value="all">كل المجالات</option>';categoriesInAccount.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;cf.append(o)});if(categoriesInAccount.includes(previous))cf.value=previous;const tf=$('typeFilter'),type=tf.value,category=cf.value;const selected=a.transactions.filter(t=>(type==='all'||t.type===type)&&(category==='all'||(t.category||'عام').trim()===category));let incoming=0,outgoing=0;selected.forEach(t=>{if(t.type==='in')incoming+=Number(t.amount||0);else outgoing+=Number(t.amount||0)});const balance=incoming-outgoing;$('balance').textContent=fmt(balance);$('balance').className='sumvalue '+(balance<0?'bad':'good');const balanceLabel=document.querySelector('.sumcard.balance .sumlabel');if(balanceLabel)balanceLabel.textContent='الرصيد';const chronological=selected.slice().sort((x,y)=>dateKey(x.date)-dateKey(y.date));let running=0;const balances=new Map();chronological.forEach(t=>{running+=(t.type==='in'?1:-1)*Number(t.amount||0);balances.set(t.id,running)});let shown=chronological.slice().reverse();if(!shown.length){box.innerHTML='<div class="empty">لا توجد عمليات مطابقة لهذا الاختيار</div>';return}shown.forEach(t=>{const row=document.createElement('div');row.className='txrow';let suppress=false;holdable(row,()=>{suppress=true;transactionMenu(t.id)});const details=document.createElement('div');details.className='txdetails';details.textContent=t.details||'—';const right=document.createElement('div');right.className='txright';const amt=document.createElement('div');amt.className='txamount '+(t.type==='in'?'good':'bad');amt.textContent=fmt(t.amount);const kind=document.createElement('div');kind.className='txkind '+(t.type==='in'?'good':'bad');kind.textContent=t.type==='in'?'له':'عليه';right.append(amt,kind);const meta=document.createElement('div');meta.className='txmeta';const dt=document.createElement('div');dt.className='txdate';dt.textContent=displayDate(t.date)||displayDate(dateText());const cat=document.createElement('span');cat.className='txcategory';cat.textContent=t.category||'عام';meta.append(dt,cat);const result=document.createElement('div');result.className='txresult';const bal=Number(balances.get(t.id)||0);const balText=document.createElement('div');balText.className='txbalance '+(bal<0?'bad':'good');balText.textContent=fmt(Math.abs(bal));const balLabel=document.createElement('div');balLabel.className='txbalance-label';balLabel.textContent=bal>0?'الرصيد له':bal<0?'الرصيد عليه':'الرصيد متعادل';result.append(balText,balLabel);row.append(details,right,meta,result);box.append(row)})}
+$('typeFilter').addEventListener('change',()=>{renderDetail();saveScreenState()});$('categoryFilter').addEventListener('change',()=>{renderDetail();saveScreenState()});
+$('open').addEventListener('click',()=>{editingAccountId=null;$('modalTitle').textContent='إضافة اسم جديد';$('form').reset();overlay.classList.add('show');$('name').focus()});function closeName(){overlay.classList.remove('show');$('form').reset();editingAccountId=null}$('close').addEventListener('click',closeName);overlay.addEventListener('click',e=>{if(e.target===overlay)closeName()});
+$('form').addEventListener('submit',e=>{e.preventDefault();const name=$('name').value.trim();if(!name)return;if(editingAccountId){const a=accounts.find(x=>x.id===editingAccountId);if(a)a.name=name}else accounts.unshift({id:'acct-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name,date:dateText(),transactions:[]});saveData();renderList();if(activeId)renderDetail();closeName()});
+$('back').addEventListener('click',()=>{detail.classList.remove('active');home.classList.remove('hidden');activeId=null;renderList();saveScreenState()});
+function fillCategorySelect(selected){const sel=$('txCategory');sel.innerHTML='<option value="">اختر التصنيف</option>';categories.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;sel.append(o)});if(selected&&categories.includes(selected))sel.value=selected}
+function openTx(type,txId=null){pendingType=type;editingTxId=txId;const a=accounts.find(x=>x.id===activeId),t=txId?a?.transactions.find(x=>x.id===txId):null;$('txTitle').textContent=t?'تعديل الحركة':type==='in'?'إضافة مبلغ وارد':'إضافة مبلغ منصرف';$('txDate').value=t?( /^\d{4}-\d\d-\d\d$/.test(t.date)?t.date:(/^\d{2}\/\d{2}\/\d{4}$/.test(t.date)?t.date.split('/').reverse().join('-'):dateText())):dateText();$('txAmount').value=t?t.amount:'';$('txDetails').value=t?t.details||'':'';fillCategorySelect(t?.category||'');txOverlay.classList.add('show');$('txAmount').focus()}
+$('income').addEventListener('click',()=>openTx('in'));$('expense').addEventListener('click',()=>openTx('out'));function closeTx(){txOverlay.classList.remove('show');$('txForm').reset();editingTxId=null}$('txClose').addEventListener('click',closeTx);txOverlay.addEventListener('click',e=>{if(e.target===txOverlay)closeTx()});
+$('txForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number($('txAmount').value),category=$('txCategory').value;if(!Number.isFinite(amount)||amount<=0||!category){alert('أدخل مبلغًا صحيحًا واختر تصنيفًا.');return}const a=accounts.find(x=>x.id===activeId);if(!a){alert('تعذر تحديد حساب العميل. ارجع إلى قائمة الحسابات وافتح العميل من جديد.');return}const data={type:pendingType,amount,details:$('txDetails').value.trim(),category,date:$('txDate').value||dateText()};let previous=null;if(editingTxId){const t=a.transactions.find(x=>x.id===editingTxId);if(!t){alert('لم نعثر على الحركة المطلوب تعديلها.');return}previous={...t};Object.assign(t,data)}else{const created={id:'tx-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),...data};a.transactions.push(created)}if(!saveData()){if(editingTxId){const t=a.transactions.find(x=>x.id===editingTxId);if(t)Object.assign(t,previous)}else a.transactions.pop();return}renderDetail();renderList();closeTx();saveScreenState()});
+// Main drawer and its actions
+const drawer=$('sideDrawer'),shade=$('drawerShade');function closeDrawer(){drawer.classList.remove('open');shade.classList.remove('show');$('menuBtn').setAttribute('aria-expanded','false')}$('menuBtn').addEventListener('click',()=>{const isOpen=drawer.classList.contains('open');if(isOpen){closeDrawer()}else{drawer.classList.add('open');shade.classList.add('show')} $('menuBtn').setAttribute('aria-expanded',String(!isOpen));});$('drawerClose').addEventListener('click',closeDrawer);shade.addEventListener('click',closeDrawer);
+function closeAllOverlays(){document.querySelectorAll('.overlay.show').forEach(el=>el.classList.remove('show'));$('clientExportMenu').classList.remove('show')}
+function returnToHome(){closeAllOverlays();closeDrawer();activeId=null;detail.classList.remove('active');home.classList.remove('hidden');renderList();saveScreenState()}
+drawer.querySelectorAll('[data-menu]').forEach(b=>b.addEventListener('click',()=>{const act=b.dataset.menu;closeDrawer();if(act==='home'){returnToHome();return}if(act==='categories'){openCategories();return}closeAllOverlays();if(act==='reports')openReports();else if(act==='summary')openSummary();else if(act==='backup')backupData();else if(act==='restore')$('restoreFile').click();else if(act==='profile')openProfile();else if(act==='settings')$('settingsOverlay').classList.add('show');else if(act==='about')$('aboutOverlay').classList.add('show')}));
+document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.back).classList.remove('show')}));
+$('passwordSettingsBtn').addEventListener('click',()=>{closeAllOverlays();const active=localStorage.getItem('shami_financial_password_mode_v1')==='protected';$('passwordModeStatus').textContent=active?'الحالة الحالية: النمط المحمي مفعّل على هذا الجهاز.':'الحالة الحالية: النمط غير المحمي.';$('passwordModeOverlay').classList.add('show')});
+$('settingsCategoriesBtn').addEventListener('click',openCategories);
+$('protectedModeBtn').addEventListener('click',()=>{closeAllOverlays();$('setPasswordForm').reset();$('setPasswordOverlay').classList.add('show')});
+$('unprotectedModeBtn').addEventListener('click',()=>{if(localStorage.getItem('shami_financial_password_mode_v1')==='protected'){const current=prompt('أدخل كلمة المرور الحالية لإلغاء الحماية:');if(current===null||current!==localStorage.getItem('shami_financial_password_v1')){alert('كلمة المرور غير صحيحة.');return}}localStorage.removeItem('shami_financial_password_v1');localStorage.setItem('shami_financial_password_mode_v1','unprotected');closeAllOverlays();$('settingsOverlay').classList.add('show');alert('تم تفعيل النمط غير المحمي.')});
+$('setPasswordForm').addEventListener('submit',e=>{e.preventDefault();const a=$('newAppPassword').value,b=$('confirmAppPassword').value;if(a.length<4){alert('كلمة المرور يجب ألا تقل عن 4 أحرف أو أرقام.');return}if(a!==b){alert('كلمتا المرور غير متطابقتين.');return}localStorage.setItem('shami_financial_password_v1',a);localStorage.setItem('shami_financial_password_mode_v1','protected');closeAllOverlays();$('settingsOverlay').classList.add('show');alert('تم حفظ كلمة المرور وتفعيل النمط المحمي.')});
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).classList.remove('show')));
+let editingCategoryName=null;
+function openCategories(){closeAllOverlays();renderCategoryList();$('newCategory').value='';editingCategoryName=null;$('categoryForm').querySelector('button[type=submit]').textContent='إضافة التصنيف';$('categoryOverlay').classList.add('show')}
+function renderCategoryList(){const box=$('categoryList');box.innerHTML='';categories.forEach(c=>{const row=document.createElement('div');row.className='category-item';const label=document.createElement('span');label.textContent=c;const actions=document.createElement('div');actions.className='category-actions';const edit=document.createElement('button');edit.type='button';edit.className='category-edit';edit.textContent='تعديل';edit.addEventListener('click',()=>{editingCategoryName=c;$('newCategory').value=c;$('categoryForm').querySelector('button[type=submit]').textContent='حفظ التعديل';$('newCategory').focus()});const del=document.createElement('button');del.type='button';del.className='category-delete';del.textContent='حذف';del.addEventListener('click',()=>{const used=accounts.some(a=>a.transactions.some(t=>(t.category||'عام')===c));if(used){alert('لا يمكن حذف هذا التصنيف لأنه مستخدم في حركات سابقة. يمكنك تعديل اسمه بدلًا من حذفه.');return}if(confirm('حذف التصنيف '+c+'؟')){categories=categories.filter(x=>x!==c);saveData();renderCategoryList()}});actions.append(edit,del);row.append(label,actions);box.append(row)})}
+$('categoryForm').addEventListener('submit',e=>{e.preventDefault();const c=$('newCategory').value.trim();if(!c)return;const duplicate=categories.some(x=>x.toLowerCase()===c.toLowerCase()&&x!==editingCategoryName);if(duplicate){alert('هذا التصنيف موجود بالفعل.');return}if(editingCategoryName){const old=editingCategoryName;categories=categories.map(x=>x===old?c:x);accounts.forEach(a=>a.transactions.forEach(t=>{if((t.category||'عام')===old)t.category=c}));if($('txCategory').value===old)fillCategorySelect(c);if($('categoryFilter').value===old)$('categoryFilter').value=c;if($('reportCategory').value===old)$('reportCategory').value=c;editingCategoryName=null;$('categoryForm').querySelector('button[type=submit]').textContent='إضافة التصنيف';}else categories.push(c);$('newCategory').value='';saveData();renderCategoryList();fillCategorySelect(c);if(activeId)renderDetail()});
+// Calculator: recursive-descent parser; no eval or dynamic code execution.
+function calcParse(expr){const tokens=expr.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').match(/\d+(?:\.\d+)?|[()+\-*/]/g)||[];let i=0;function atom(){let t=tokens[i++];if(t==='('){let v=sum();if(tokens[i++]!==')')throw Error();return v}if(t==='-')return -atom();if(t===undefined||!/^\d/.test(t))throw Error();return Number(t)}function product(){let v=atom();while(tokens[i]==='*'||tokens[i]==='/'){let op=tokens[i++],n=atom();if(op==='/'&&n===0)throw Error();v=op==='*'?v*n:v/n}return v}function sum(){let v=product();while(tokens[i]==='+'||tokens[i]==='-'){let op=tokens[i++],n=product();v=op==='+'?v+n:v-n}return v}let v=sum();if(i!==tokens.length||!Number.isFinite(v))throw Error();return v}
+$('calcOpen').addEventListener('click',()=>{$('calcDisplay').value='0';calcValue='0';$('calcOverlay').classList.add('show')});document.querySelectorAll('[data-calc]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.calc,d=$('calcDisplay');if(k==='clear')d.value='0';else if(k==='back')d.value=d.value.length>1?d.value.slice(0,-1):'0';else if(k==='='){try{d.value=String(Number(calcParse(d.value).toFixed(2)))}catch(e){d.value='خطأ'}}else d.value=(d.value==='0'||d.value==='خطأ')?k:d.value+k}));$('calcUse').addEventListener('click',()=>{const v=$('calcDisplay').value;if(v==='خطأ'||!Number.isFinite(Number(v))||Number(v)<=0){alert('لا يوجد ناتج صالح لاستخدامه.');return}$('txAmount').value=Number(v);$('calcOverlay').classList.remove('show')});
+// Backup and restore preserve all records and category definitions.
+async function backupData(){try{const data={app:'الشامي للمحاسبة المالية',version:8,createdAt:new Date().toISOString(),accounts,categories,profile:JSON.parse(localStorage.getItem(profileKey)||'{}')};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'});const name='Shami-Financial-Backup-2026-12-03.json';await saveBackupToDevice(blob,name)}catch(err){alert('تعذر تجهيز النسخة الاحتياطية. حاول مرة أخرى.')}}
+// Save files directly to Android Downloads when the app bridge is available.
+function saveBlobToAndroid(blob,name){return new Promise((resolve,reject)=>{try{if(!window.ShamiAndroid||typeof window.ShamiAndroid.saveBase64File!=='function'){resolve(false);return}const reader=new FileReader();reader.onload=()=>{try{const dataUrl=String(reader.result||'');const base64=dataUrl.split(',')[1]||'';if(!base64){reject(new Error('empty file'));return}window.ShamiAndroid.saveBase64File(name,base64,blob.type||'application/octet-stream');resolve(true)}catch(e){reject(e)}};reader.onerror=()=>reject(reader.error||new Error('read failed'));reader.readAsDataURL(blob)}catch(e){reject(e)}})}
+// Backup filename is fixed for this release; Android saves it in Downloads.
+async function saveBackupToDevice(blob,name){try{if(await saveBlobToAndroid(blob,name)){return}}catch(e){}if(window.showSaveFilePicker){try{const handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:'نسخة احتياطية للشامي',accept:{'application/json':['.json']}}]});const writable=await handle.createWritable();await writable.write(blob);await writable.close();alert('تم حفظ النسخة الاحتياطية في المكان الذي اخترته.');return}catch(err){if(err&&err.name==='AbortError')return;}}downloadBlob(blob,name)}
+function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.rel='noopener';a.style.display='none';document.body.append(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(url)},60000)}
+// Excel exports open the device's save-location picker whenever the browser supports it.
+async function saveExcelToDevice(blob,name){if(typeof window.showSaveFilePicker==='function'){try{const handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:'ملف Excel',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx']}}]});const writable=await handle.createWritable();await writable.write(blob);await writable.close();alert('تم حفظ ملف Excel في الموقع الذي اخترته.');return}catch(err){if(err&&err.name==='AbortError')return;console.warn('Save picker unavailable; trying Android download:',err)}}try{if(await saveBlobToAndroid(blob,name)){alert('تم حفظ ملف Excel في مجلد التنزيلات.');return}}catch(err){console.warn('Android file bridge unavailable:',err)}downloadBlob(blob,name);alert('تم تنزيل ملف Excel. يمكنك فتحه من إشعارات التنزيل أو مجلد التنزيلات في الجهاز.')}
+// Export files: Android app saves directly to Downloads; browsers use the native share sheet or download.
+async function saveOrShareBlob(blob,name){const mime=blob.type||'application/octet-stream';try{if(window.ShamiAndroid&&typeof window.ShamiAndroid.saveBase64File==='function'){const saved=await saveBlobToAndroid(blob,name);if(saved){alert('تم إرسال الملف للحفظ في مجلد التنزيلات.');return}}}catch(err){console.warn('Android file bridge unavailable:',err)}try{if(typeof File!=='undefined'&&navigator.share){const file=new File([blob],name,{type:mime,lastModified:Date.now()});if(!navigator.canShare||navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name,text:'ملف من الشامي للمحاسبة المالية'});return}}}catch(err){if(err&&err.name==='AbortError')return;console.warn('File sharing unavailable; falling back to download:',err)}downloadBlob(blob,name);alert('تم تجهيز الملف. إذا لم يظهر التنزيل تلقائياً، افتح قائمة التنزيلات في المتصفح.')}
+$('restoreFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.accounts)||!Array.isArray(data.categories))throw Error();if(!confirm('سيتم استبدال البيانات الحالية بالنسخة المختارة. هل حفظت نسخة من بياناتك الحالية؟'))return;if(!confirm('تأكيد أخير: استرجاع النسخة واستبدال البيانات الحالية؟'))return;accounts=data.accounts;categories=data.categories;saveData();if(data.profile)localStorage.setItem(profileKey,JSON.stringify(data.profile));activeId=null;detail.classList.remove('active');home.classList.remove('hidden');renderList();alert('تم استرجاع النسخة الاحتياطية بنجاح.')}catch(err){alert('الملف غير صالح أو ليس نسخة احتياطية من برنامج الشامي.')}finally{e.target.value=''}});
+$('settingsBackup').addEventListener('click',backupData);
+// Profile
+function openProfile(){let p={};try{p=JSON.parse(localStorage.getItem(profileKey)||'{}')}catch(e){}$('ownerName').value=p.name||'';$('ownerPhone').value=p.phone||'';$('profileOverlay').classList.add('show')}$('profileForm').addEventListener('submit',e=>{e.preventDefault();localStorage.setItem(profileKey,JSON.stringify({name:$('ownerName').value.trim(),phone:$('ownerPhone').value.trim()}));$('profileOverlay').classList.remove('show');alert('تم حفظ البيانات الشخصية.')});
+// Client export: each customer's statement is exported from that customer's own screen.
+$('clientExportBtn').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const menu=$('clientExportMenu');const open=!menu.classList.contains('show');menu.classList.toggle('show',open);$('clientExportBtn').setAttribute('aria-expanded',String(open));});
+document.addEventListener('click',e=>{if(!$('clientExportMenu').contains(e.target)&&e.target!==$('clientExportBtn')){$('clientExportMenu').classList.remove('show');$('clientExportBtn').setAttribute('aria-expanded','false')}});
+$('clientExportMenu').querySelectorAll('button').forEach(b=>b.addEventListener('click',async e=>{e.preventDefault();e.stopPropagation();const a=accounts.find(x=>x.id===activeId);if(!a){alert('افتح حساب العميل أولاً.');return}const kind=b.dataset.clientExport;$('clientExportMenu').classList.remove('show');$('clientExportBtn').setAttribute('aria-expanded','false');try{if(kind==='excel')await exportAccountExcel(a);else if(kind==='pdf')printAccount(a);else await shareAccount(a)}catch(err){console.error('Client export failed:',err);alert('تعذر تنفيذ العملية. حاول مرة أخرى أو تحقق من صلاحية التنزيل والمشاركة.')}}));
+function accountRows(a){const ordered=a.transactions.slice().sort((x,y)=>dateKey(x.date)-dateKey(y.date));let bal=0;return ordered.map(t=>{bal+=(t.type==='in'?1:-1)*Number(t.amount||0);return [displayDate(t.date),t.type==='in'?'له':'عليه',t.amount,t.category||'عام',t.details||'',bal]})}
+// Build a standards-compliant XLSX workbook (OOXML) in-browser without external libraries.
+function makeXlsxBlob(rows,sheetName){
+ const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+ const colName=n=>{let out='';while(n>0){let r=(n-1)%26;out=String.fromCharCode(65+r)+out;n=Math.floor((n-1)/26)}return out};
+ let sheet='<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" rightToLeft="1"/></sheetViews><sheetData>';
+ rows.forEach((row,ri)=>{sheet+='<row r="'+(ri+1)+'">';(row||[]).forEach((v,ci)=>{if(v===null||v===undefined||v==='')return;const ref=colName(ci+1)+(ri+1);if(typeof v==='number'&&Number.isFinite(v))sheet+='<c r="'+ref+'"><v>'+v+'</v></c>';else sheet+='<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+esc(v)+'</t></is></c>'});sheet+='</row>'});sheet+='</sheetData></worksheet>';
+ const files={
+ '[Content_Types].xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+ '_rels/.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+ 'xl/workbook.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="'+esc(sheetName||'بيانات')+'" sheetId="1" r:id="rId1"/></sheets></workbook>',
+ 'xl/_rels/workbook.xml.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+ 'xl/worksheets/sheet1.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+sheet
+ };
+ const enc=new TextEncoder();let crcTable=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);crcTable[n]=c>>>0}const crc32=b=>{let c=0xffffffff;for(let i=0;i<b.length;i++)c=crcTable[(c^b[i])&255]^(c>>>8);return (c^0xffffffff)>>>0};
+ const u16=(n)=>[n&255,(n>>>8)&255],u32=(n)=>[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255];let local=[],central=[],offset=0;
+ for(const [name,content] of Object.entries(files)){const nb=enc.encode(name),data=enc.encode(content),crc=crc32(data);const localHeader=[...u32(0x04034b50),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0),...u32(crc),...u32(data.length),...u32(data.length),...u16(nb.length),...u16(0)];local.push(new Uint8Array([...localHeader,...nb,...data]));const ch=[...u32(0x02014b50),...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0),...u32(crc),...u32(data.length),...u32(data.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(offset)];central.push(new Uint8Array([...ch,...nb]));offset+=local[local.length-1].length}
+ const csize=central.reduce((n,b)=>n+b.length,0),end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(central.length),...u16(central.length),...u32(csize),...u32(offset),...u16(0)]);return new Blob([...local,...central,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+async function exportAccountExcel(a){const rows=accountRows(a),s=totals(a);const data=[['كشف حساب: '+a.name],['إجمالي له',s.incoming,'إجمالي عليه',s.outgoing,'الرصيد',s.balance],[],['التاريخ','النوع','المبلغ','التصنيف','التفاصيل','الرصيد التراكمي'],...rows];await saveExcelToDevice(makeXlsxBlob(data,'كشف الحساب'),'كشف-'+safeName(a.name)+'.xlsx')}
+function printAccount(a){const s=totals(a),rows=accountRows(a);const html=`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>كشف ${escapeHtml(a.name)}</title><style>body{font-family:Tahoma,Arial;padding:24px}h2{text-align:center}table{width:100%;border-collapse:collapse;margin-top:20px}td,th{border:1px solid #888;padding:8px;text-align:right}th{background:#eee}.summary{line-height:2}
+/* لمسات بصرية نهائية للقائمة والواجهة — دون تغيير وظائف البرنامج */
+:root{--green:#087f45;--green2:#159b68;--ink:#303b37;--bg:#edf1ee;--top:#f7faf8;--line:#d4ded8;--pale:#dceee5}
+body{background:linear-gradient(180deg,#f4f7f5 0%,#e9efeb 100%);color:var(--ink)}
+header{background:linear-gradient(115deg,#f8fbf9 0%,#e4f0e9 100%);border-bottom:1px solid #d5e2da;box-shadow:0 3px 14px #244b3610;min-height:86px;height:auto;padding:14px 18px}
+header h1{font-weight:800;color:#18583d;letter-spacing:-.4px}header .tools{order:-1}
+.tools .tool{width:48px;height:48px;border-radius:15px;background:#dceee4;color:#176342;box-shadow:inset 0 0 0 1px #c8dfd1;transition:transform .15s,background .15s}
+.tools .tool:active{transform:scale(.94);background:#c8e4d4}
+main{max-width:900px;margin:0 auto;padding:18px 12px 32px}
+.add{background:linear-gradient(135deg,#159b68,#087c48);box-shadow:0 5px 14px #087c4828;border:1px solid #087c48;transition:transform .15s,box-shadow .15s}
+.add:active,.action:active,.buttons button:active{transform:translateY(1px) scale(.99)}
+.account{border-bottom:1px solid #d3ddd7;background:#ffffffa8;border-radius:15px;margin:8px 0;padding:13px 11px;box-shadow:0 2px 8px #294c3810;transition:background .15s,box-shadow .15s}
+.account:active{background:#e4f2e9;box-shadow:0 3px 12px #294c3820}
+.sumcard.balance{background:linear-gradient(135deg,#e3f3e9,#cde8d8);border:1px solid #c5dfd0;box-shadow:0 4px 14px #285b3b12}
+.action{box-shadow:0 4px 10px #203d3020;transition:transform .15s,filter .15s}
+.income{background:linear-gradient(135deg,#159b68,#087f45)}.expense{background:linear-gradient(135deg,#e34e55,#c92d38)}
+.txrow{background:#fff;border:1px solid #e0e8e3;border-radius:15px;margin:9px 0;box-shadow:0 2px 8px #294c380c}
+.side-drawer{width:min(88vw,360px);padding:0 16px 22px;background:linear-gradient(180deg,#f9fcfa 0%,#edf5f0 100%);border-left:1px solid #d3e2d8;box-shadow:-12px 0 34px #142c1f35;overscroll-behavior:contain}
+.drawer-head{margin:0 -16px 13px;padding:23px 18px 20px;background:linear-gradient(125deg,#0b7544,#159b68);color:#fff;font-size:19px;box-shadow:0 4px 13px #0a603c25}
+.drawer-head strong{display:flex;align-items:center;gap:8px}.drawer-head strong:before{content:'✦';display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#ffffff25;color:#fff;font-size:19px}
+.drawer-head button{width:38px;height:38px;border-radius:12px;background:#ffffff20;color:#fff;font-size:28px;line-height:1}
+.side-drawer>button{position:relative;display:flex;align-items:center;gap:11px;min-height:51px;margin:5px 0;padding:12px 13px;border:1px solid transparent;background:#ffffffc9;color:#294b3b;border-radius:13px;font-size:15.5px;box-shadow:0 1px 4px #1c49300b;transition:background .15s,border-color .15s,transform .15s}
+.side-drawer>button:before{content:'›';display:grid;place-items:center;flex:0 0 27px;height:27px;border-radius:9px;background:#e0f0e6;color:#137448;font-size:21px;font-weight:bold}
+.side-drawer>button:active{background:#dcefe3;border-color:#c3dfce;transform:scale(.985)}
+.drawer-sep{height:1px;background:linear-gradient(90deg,transparent,#c6d9cc,transparent);margin:15px 2px 9px}
+.drawer-label{color:#668071;font-size:13px;padding:8px 10px 5px;font-weight:800}
+.drawer-shade{backdrop-filter:blur(2px);background:#14271d70}
+.modal{border:1px solid #e0e9e3;box-shadow:0 14px 38px #102d1d30}
+.save{background:linear-gradient(135deg,#159b68,#087f45)}
+.soft-btn,.toggle-log,.calc-open{background:#e0f0e6;color:#176342;border:1px solid #c9e2d2}
+@media(min-width:700px){main{padding-left:24px;padding-right:24px}.side-drawer{width:360px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
+
+/* Refined customer screen: fixed summary, independently scrolling transaction list */
+#detail.active{position:fixed!important;top:var(--app-header-height)!important;right:0!important;bottom:0!important;left:0!important;z-index:20!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;box-sizing:border-box!important;padding:8px 10px max(8px,env(safe-area-inset-bottom))!important;gap:0!important}
+#detail.active .detail-fixed{flex:0 0 34%!important;height:34%!important;max-height:34%!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;width:100%!important;position:relative!important;z-index:2!important;padding:0 0 7px!important;border-bottom:1px solid #d9e8de!important;background:var(--bg)!important}
+#detail.active .transactions-scroll{flex:1 1 66%!important;height:66%!important;min-height:0!important;max-height:none!important;width:100%!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important;padding:0 2px 8px!important}
+#detail.active .transactions-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:7px!important;flex-wrap:wrap!important;margin:8px 2px 9px!important;position:relative!important;z-index:4!important}
+#detail.active .transactions-toolbar{display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important;flex:1 1 auto!important}
+#detail.active .transactions-title{font-size:clamp(16px,4.3vw,20px)!important;white-space:nowrap!important}
+#detail.active .client-tools{position:relative!important;display:inline-flex!important;margin:0!important;flex:0 0 auto!important}
+#detail.active .client-tools>.soft-btn{width:auto!important;min-height:34px!important;padding:7px 9px!important;border-radius:10px!important;font-size:12px!important;white-space:nowrap!important}
+#detail.active .client-export-menu{position:absolute!important;top:calc(100% + 5px)!important;right:0!important;left:auto!important;width:min(72vw,245px)!important;z-index:30!important;box-shadow:0 8px 22px #142c1f2b!important}
+#detail.active .client-export-menu button{padding:11px 10px!important;font-size:14px!important}
+#detail.active .filters{display:flex!important;gap:5px!important;align-items:center!important;flex:0 1 auto!important}
+#detail.active .filters select{max-width:min(39vw,145px)!important;min-width:0!important;min-height:33px!important;padding:5px 6px!important;font-size:12px!important;border-radius:9px!important}
+#detail.active .backrow{margin-bottom:7px!important}
+#detail.active .summary{margin:5px 0 7px!important}
+#detail.active .sumcard{min-height:65px!important;padding:8px 12px!important}
+#detail.active .actions{gap:8px!important;margin:6px 0 7px!important}
+#detail.active .action{min-height:38px!important;padding:6px 8px!important;font-size:16px!important;border-radius:12px!important}
+@media(max-width:380px){#detail.active .transactions-head{align-items:flex-start!important}#detail.active .transactions-toolbar{width:100%!important;justify-content:space-between!important;flex-basis:100%!important}#detail.active .filters{width:100%!important;justify-content:flex-start!important}#detail.active .filters select{max-width:48%!important;flex:1 1 0!important}}
+@media(min-width:700px){#detail.active .detail-fixed{flex-basis:34%!important;height:34%!important;max-height:34%!important}#detail.active .transactions-scroll{flex-basis:66%!important}}
+
+
+/* Requested final polish: full-width export control below income/expense buttons, like the reference image. */
+#detail.active .detail-fixed{overflow:visible!important}
+#detail.active .detail-fixed .client-tools{display:block!important;position:relative!important;flex:0 0 auto!important;width:100%!important;margin:5px 0 5px!important;z-index:12!important}
+#detail.active .detail-fixed .client-tools>.soft-btn{display:block!important;width:100%!important;max-width:none!important;min-height:42px!important;padding:9px 12px!important;border:1px solid #c8dfd1!important;border-radius:13px!important;background:#e0f0e6!important;color:#176342!important;font:700 clamp(15px,4.2vw,20px) Tahoma!important;white-space:normal!important;box-shadow:0 2px 7px #244b3610!important}
+#detail.active .detail-fixed .client-export-menu{position:absolute!important;top:calc(100% + 2px)!important;right:0!important;left:0!important;width:100%!important;max-width:none!important;z-index:60!important;background:#fff!important;border:1px solid #d4ded8!important;border-radius:15px!important;padding:7px!important;box-shadow:0 8px 24px #0003!important}
+#detail.active .detail-fixed .client-export-menu button{display:block!important;width:100%!important;min-height:54px!important;padding:13px 12px!important;text-align:right!important;border:0!important;border-radius:9px!important;background:#fff!important;color:#222!important;font: clamp(17px,4.6vw,22px) Tahoma!important}
+#detail.active .detail-fixed .client-export-menu button:active{background:#eef5f1!important}
+#detail.active .transactions-head{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;margin:5px 1px 7px!important}
+#detail.active .transactions-toolbar{display:flex!important;flex:0 1 auto!important;min-width:0!important}
+#detail.active .transactions-title{font-size:clamp(14px,3.8vw,18px)!important;white-space:nowrap!important}
+#detail.active .filters{display:flex!important;flex:0 1 auto!important;min-width:0!important;gap:5px!important}
+#detail.active .filters select{max-width:38vw!important;min-width:0!important;font-size:clamp(10px,2.9vw,13px)!important;padding:5px 6px!important}
+/* Place the client name beneath the end of the Arabic app title: المحاسبة المالية. */
+.header-title{align-items:flex-end!important;text-align:left!important}
+.header-client-name{text-align:left!important;align-self:flex-end!important}
+@media(max-width:380px){
+ #detail.active .detail-fixed .client-tools>.soft-btn{font-size:14px!important;min-height:38px!important}
+ #detail.active .transactions-head{gap:4px!important}
+ #detail.active .transactions-title{font-size:12px!important}
+ #detail.active .filters{gap:3px!important}
+ #detail.active .filters select{font-size:10px!important;padding:4px!important;max-width:39vw!important}
+}
+
+
+/* Final correction: restore the original balance card directly above income/expense; keep title and client name in the top header. */
+body:has(#detail.active){--app-header-height:82px!important}
+body:has(#detail.active) header{height:82px!important;min-height:82px!important;padding:5px 12px!important;box-sizing:border-box!important}
+body:has(#detail.active) header .header-title{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;gap:2px!important;transform:none!important}
+body:has(#detail.active) header .header-title h1{line-height:1.12!important;margin:0!important}
+body:has(#detail.active) header .header-client-name{display:block!important;line-height:1.12!important;margin:0!important}
+#detail.active{top:var(--app-header-height)!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+#detail.active .detail-fixed{flex:0 0 auto!important;height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:0!important;padding:3px 0 6px!important;box-sizing:border-box!important}
+#detail.active .detail-fixed .summary{display:grid!important;grid-template-columns:1fr!important;margin:2px 0 7px!important;padding:0!important}
+#detail.active .detail-fixed .sumcard.balance{display:flex!important;position:relative!important;grid-column:1!important;grid-row:1!important;min-height:65px!important;height:auto!important;margin:0!important;padding:8px 12px!important;justify-content:center!important;align-items:center!important;border-radius:18px!important}
+#detail.active .detail-fixed .sumcard.balance .sumlabel{position:absolute!important;right:18px!important;left:auto!important}
+#detail.active .detail-fixed .sumcard.balance .sumvalue{position:absolute!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important}
+#detail.active .detail-fixed .actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin:0 0 6px!important}
+#detail.active .detail-fixed .client-operations-row{flex:0 0 auto!important;margin:3px 0 2px!important}
+#detail.active .transactions-scroll{flex:1 1 auto!important;height:auto!important;min-height:0!important;max-height:none!important;overflow-y:auto!important}
+@media(max-height:650px){body:has(#detail.active){--app-header-height:74px!important}body:has(#detail.active) header{height:74px!important;min-height:74px!important}}
+
+
+/* User's requested balanced arrangement:
+   app title + client name stay above the balance;
+   balance card gets the same visual height as the two-line title area;
+   balance remains directly above the income/expense actions. */
+body:has(#detail.active) {
+  --app-header-height: 82px !important;
+}
+body:has(#detail.active) header {
+  height: 82px !important;
+  min-height: 82px !important;
+  padding: 6px 13px !important;
+}
+body:has(#detail.active) header .header-title {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  transform: none !important;
+}
+body:has(#detail.active) header .header-title h1 {
+  margin: 0 !important;
+  line-height: 1.15 !important;
+}
+body:has(#detail.active) header .header-client-name {
+  display: block !important;
+  line-height: 1.15 !important;
+  margin: 0 !important;
+}
+#detail.active {
+  top: var(--app-header-height) !important;
+}
+#detail.active .detail-fixed {
+  flex: 0 0 auto !important;
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  gap: 0 !important;
+  padding: 4px 0 7px !important;
+}
+#detail.active .detail-fixed .summary {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  flex: 0 0 auto !important;
+  margin: 2px 0 8px !important;
+  padding: 0 !important;
+}
+#detail.active .detail-fixed .sumcard.balance {
+  display: flex !important;
+  position: relative !important;
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  height: 82px !important;
+  min-height: 82px !important;
+  max-height: 82px !important;
+  margin: 0 !important;
+  padding: 8px 14px !important;
+  justify-content: center !important;
+  align-items: center !important;
+  border-radius: 18px !important;
+}
+#detail.active .detail-fixed .sumcard.balance .sumlabel {
+  position: absolute !important;
+  right: 18px !important;
+  left: auto !important;
+}
+#detail.active .detail-fixed .sumcard.balance .sumvalue {
+  position: absolute !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+}
+#detail.active .detail-fixed .actions {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  flex: 0 0 auto !important;
+  gap: 8px !important;
+  margin: 0 0 7px !important;
+}
+#detail.active .detail-fixed .client-operations-row {
+  flex: 0 0 auto !important;
+  margin: 3px 0 2px !important;
+}
+#detail.active .transactions-scroll {
+  flex: 1 1 auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+@media (max-height: 650px) {
+  body:has(#detail.active) { --app-header-height: 74px !important; }
+  body:has(#detail.active) header { height: 74px !important; min-height: 74px !important; }
+  #detail.active .detail-fixed .sumcard.balance {
+    height: 74px !important; min-height: 74px !important; max-height: 74px !important;
+  }
+}
+
+
+</style><h2>كشف حساب: ${escapeHtml(a.name)}</h2><div class="summary">إجمالي له: ${fmt(s.incoming)}<br>إجمالي عليه: ${fmt(s.outgoing)}<br>الرصيد: ${fmt(s.balance)}</div><table><tr><th>التاريخ</th><th>النوع</th><th>المبلغ</th><th>التصنيف</th><th>التفاصيل</th><th>الرصيد التراكمي</th></tr>${rows.map(r=>'<tr>'+r.map(x=>'<td>'+escapeHtml(x)+'</td>').join('')+'</tr>').join('')}</table><script>window.onload=()=>window.print()<\/script></html>`;const w=window.open('','_blank');if(!w){alert('اسمح بفتح النوافذ المنبثقة حتى تتمكن من طباعة أو حفظ PDF.');return}w.document.write(html);w.document.close()}
+async function shareAccount(a){const s=totals(a),lines=accountRows(a).map(r=>`${r[0]} | ${r[1]}: ${fmt(r[2])} | ${r[3]}${r[4]?' | '+r[4]:''}`),textMsg=`كشف حساب: ${a.name}\nإجمالي له: ${fmt(s.incoming)}\nإجمالي عليه: ${fmt(s.outgoing)}\nالرصيد: ${fmt(s.balance)}\nعدد الحركات: ${a.transactions.length}\n\n${lines.join('\n')}`;if(navigator.share){try{await navigator.share({title:'كشف حساب '+a.name,text:textMsg});return}catch(err){if(err&&err.name==='AbortError')return;}}const url='https://wa.me/?text='+encodeURIComponent(textMsg);const w=window.open(url,'_blank');if(!w)window.location.href=url;}
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function safeName(v){return String(v||'حساب').replace(/[\\/:*?"<>|]/g,'-')}
+// A simple, reliable summary replaces the removed sorting/date panel.
+function openSummary(){closeAllOverlays();const a=activeId?accounts.find(x=>x.id===activeId):null;const source=a?[a]:accounts;let incoming=0,outgoing=0,count=0;source.forEach(x=>(x.transactions||[]).forEach(t=>{const n=Number(t.amount)||0;if(t.type==='in')incoming+=n;else outgoing+=n;count++}));$('summaryTitle').textContent=a?'ملخص حساب: '+a.name:'ملخص الحسابات';$('summaryContent').innerHTML=`<div class="summary-tile"><span>إجمالي الوارد (له)</span><strong class="good">${fmt(incoming)}</strong></div><div class="summary-tile"><span>إجمالي المنصرف (عليه)</span><strong class="bad">${fmt(outgoing)}</strong></div><div class="summary-tile"><span>الرصيد الصافي</span><strong>${fmt(incoming-outgoing)}</strong></div><div class="summary-tile"><span>عدد الحركات</span><strong>${count}</strong></div>${a?'':'<div class="summary-tile"><span>عدد الحسابات</span><strong>'+accounts.length+'</strong></div>'}<div class="summary-note">${a?'هذا الملخص خاص بالحساب المفتوح.':'هذا الملخص يشمل جميع الحسابات المسجلة.'}</div>`;$('summaryOverlay').classList.add('show')}
+// Reports
+function openReports(){closeAllOverlays();if(activeId)$('reportScope').value='current';else $('reportScope').value='all';$('reportCategory').innerHTML='<option value="all">كل التصنيفات</option>';categories.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;$('reportCategory').append(o)});$('reportOverlay').classList.add('show');$('reportPreview').textContent='اختر نوع التقرير ثم اضغط عرض التقرير.';$('reportType').dispatchEvent(new Event('change'))}
+$('reportType').addEventListener('change',()=>{reportHtml='';$('reportCategoryWrap').style.display=$('reportType').value==='monthly'?'block':'none';$('reportDates').style.display=$('reportType').value==='period'?'block':'none'});['reportScope','reportCategory','reportFrom','reportTo'].forEach(id=>$(id).addEventListener('change',()=>reportHtml=''));
+function buildReport(){let listA=$('reportScope').value==='current'&&activeId?accounts.filter(a=>a.id===activeId):accounts.slice();const type=$('reportType').value,cat=$('reportCategory').value,from=$('reportFrom').value,to=$('reportTo').value;let html='';if(type==='totals'){const map={};listA.forEach(a=>a.transactions.forEach(t=>{const c=t.category||'عام';if(!map[c])map[c]={in:0,out:0,count:0};map[c][t.type==='in'?'in':'out']+=Number(t.amount||0);map[c].count++}));html='<table><tr><th>التصنيف</th><th>له</th><th>عليه</th><th>الصافي</th><th>الحركات</th></tr>'+Object.entries(map).map(([c,v])=>`<tr><td>${escapeHtml(c)}</td><td>${fmt(v.in)}</td><td>${fmt(v.out)}</td><td>${fmt(v.in-v.out)}</td><td>${v.count}</td></tr>`).join('')+'</table>'}else if(type==='monthly'){const map={};listA.forEach(a=>a.transactions.filter(t=>cat==='all'||(t.category||'عام')===cat).forEach(t=>{let d=t.date||'';let key=/^\d{4}-\d\d/.test(d)?d.slice(0,7):d.split('/').reverse().join('-').slice(0,7);if(!map[key])map[key]={in:0,out:0};map[key][t.type==='in'?'in':'out']+=Number(t.amount||0)}));html='<table><tr><th>الشهر</th><th>له</th><th>عليه</th><th>الصافي</th></tr>'+Object.entries(map).sort((a,b)=>a[0].localeCompare(b[0])).map(([m,v])=>`<tr><td>${escapeHtml(m)}</td><td>${fmt(v.in)}</td><td>${fmt(v.out)}</td><td>${fmt(v.in-v.out)}</td></tr>`).join('')+'</table>'}else{let rows=[];listA.forEach(a=>a.transactions.forEach(t=>{if(type==='period'&&((from&&dateKey(t.date)<dateKey(from))||(to&&dateKey(t.date)>dateKey(to))))return;rows.push([a.name,displayDate(t.date),t.type==='in'?'له':'عليه',t.amount,t.category||'عام',t.details||''])}));html='<table><tr><th>الحساب</th><th>التاريخ</th><th>النوع</th><th>المبلغ</th><th>التصنيف</th><th>التفاصيل</th></tr>'+rows.sort((a,b)=>dateKey(a[1])-dateKey(b[1])).map(r=>'<tr>'+r.map(x=>'<td>'+escapeHtml(x)+'</td>').join('')+'</tr>').join('')+'</table>'}return html||'<p>لا توجد بيانات لهذا التقرير.</p>'}
+$('showReport').addEventListener('click',()=>{if($('reportType').value==='period'&&$('reportFrom').value&&$('reportTo').value&&$('reportFrom').value>$('reportTo').value){alert('تاريخ البداية يجب أن يسبق تاريخ النهاية.');return}reportHtml=buildReport();$('reportPreview').innerHTML=reportHtml});
+async function exportReport(kind){if(!reportHtml){reportHtml=buildReport();$('reportPreview').innerHTML=reportHtml}const title='تقرير الشامي للمحاسبة المالية';if(kind==='excel'){const holder=document.createElement('div');holder.innerHTML=reportHtml;const table=holder.querySelector('table');let data=[[title]];if(table)data=data.concat(Array.from(table.rows).map(row=>Array.from(row.cells).map(cell=>cell.innerText.trim())));else data.push([holder.innerText||'لا توجد بيانات']);await saveExcelToDevice(makeXlsxBlob(data,'تقرير'),'تقرير-الشامي.xlsx')}else{if(!$('reportOverlay').classList.contains('show'))$('reportOverlay').classList.add('show');setTimeout(()=>window.print(),120)}}
+$('reportPdf').addEventListener('click',()=>exportReport('pdf'));$('reportExcel').addEventListener('click',()=>exportReport('excel').catch(err=>{console.error('Report export failed:',err);alert('تعذر حفظ ملف التقرير. حاول مرة أخرى.')}));
+// Removed the non-working sort/date panel. Transaction history remains newest-first.
+
+$('appUnlockForm').addEventListener('submit',e=>{e.preventDefault();if($('unlockPassword').value===localStorage.getItem('shami_financial_password_v1')){$('appLockOverlay').classList.remove('show');$('unlockPassword').value='';$('unlockError').style.display='none'}else{$('unlockError').style.display='block';$('unlockPassword').value='';$('unlockPassword').focus()}});
+if(localStorage.getItem('shami_financial_password_mode_v1')==='protected'&&localStorage.getItem('shami_financial_password_v1'))$('appLockOverlay').classList.add('show');
+renderList();
+// Restore the last visible screen and its position after reload, app closing, or device interruption.
+try{const st=JSON.parse(localStorage.getItem(screenStateKey)||'null');if(st){if(st.typeFilter)$('typeFilter').value=st.typeFilter;if(st.screen==='detail'&&st.activeId&&accounts.some(a=>a.id===st.activeId)){activeId=st.activeId;home.classList.add('hidden');detail.classList.add('active');renderDetail();if(st.categoryFilter)$('categoryFilter').value=st.categoryFilter;renderDetail()}}}catch(e){}
+</script></body></html>
