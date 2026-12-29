@@ -107,4 +107,4 @@ jobs:
           git config user.name github-actions;git config user.email github-actions@github.com
           git add index.html awad-v15-home.png awad-v15-detail.png
           git commit -m 'v1.5: أصل عوض حرفيًا مع رئيسية وفرعي' || echo 'لا تغيير'
-          git push
+          git push; export GH_TOKEN=${{ github.token }}; gh release create v1.5 alshami-personal-v1.5.apk awad-v15-home.png awad-v15-detail.png --title "المحاسب الشخصي v1.5 - عوض" --notes "تصميم عوض الأصلي حرفيًا. عميل ثم عمليات رئيسية، دخول الرئيسية واعتماد فرعي يؤثر في باقيها والرصيد دون ازدواج، المجال داخل كل عملية، له/عليه عند تعديل الحركة، تعديل المبلغ والتاريخ، رجوع وخروج موافق/إلغاء. مفتاح ثابت وicon.png." || gh release upload v1.5 alshami-personal-v1.5.apk awad-v15-home.png awad-v15-detail.png --clobber
