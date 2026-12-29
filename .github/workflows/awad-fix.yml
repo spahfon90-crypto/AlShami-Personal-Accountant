@@ -79,7 +79,7 @@ jobs:
           #rfunc('handleBackNavigation',"function handleBackNavigation(){const em=document.getElementById('exitModal');if(em&&em.classList.contains('active')){closeExitDialog();return true;}const openModal=document.querySelector('.modal-overlay.active');if(openModal){openModal.classList.remove('active');return true;}const menu=document.getElementById('sideMenu');if(menu&&menu.classList.contains('open')){closeMenu();return true;}if(document.getElementById('txFormScreen').classList.contains('active')||document.getElementById('subScreen').classList.contains('active')){showScreen('txListScreen');renderTransactions();return true;}if(document.getElementById('txListScreen').classList.contains('active')){showScreen('home-screen');renderHome();return true;}if(document.getElementById('home-screen').classList.contains('active')||document.getElementById('lockScreen').classList.contains('active')){showExitDialog();return true;}showScreen('home-screen');renderHome();return true;}")
           rep(r"window\.addEventListener\(\s*'popstate'.*?^\}\);","window.addEventListener('popstate',function(){handleBackNavigation();history.pushState({shamiBack:true},'',location.href);});",1,re.S|re.M,False)
           s=s.replace('الإصدار 1.1','الإصدار 1.2').replace('v1.1','v1.2')
-          assert '__alshamiExit' not in s and 'هل تريد الخروج؟' in s and 'txTypeGroup' in s
+          assert 'position:fixed;left:14px' not in s and 'هل تريد الخروج؟' in s and 'txTypeGroup' in s
           open(p,'w',encoding='utf-8').write(s)
           w='.github/workflows/build-apk.yml'; t=open(w,encoding='utf-8').read()
           t=t.replace('VERSION_CODE: "2"','VERSION_CODE: "3"').replace('VERSION_NAME: "1.1"','VERSION_NAME: "1.2"').replace('v1.1','v1.2').replace('-1.1.','-1.2.')
