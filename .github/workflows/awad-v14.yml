@@ -112,7 +112,7 @@ jobs:
       - name: Build APK+AAB (icon.png, fixed key)
         run: |
           npm init -y >/dev/null; npm i -D @capacitor/cli @capacitor/core @capacitor/android >/dev/null
-          npx cap init 'المحاسب الشخصي' com.alshami.personal --web-dir=. >/dev/null; npx cap add android >/dev/null
+          mkdir -p www; cp index.html icon.png www/; npx cap init 'المحاسب الشخصي' com.alshami.personal --web-dir=www; npx cap add android
           python3 tools/prepare_android.py 'com.alshami.personal' 'المحاسب الشخصي' alshami-personal 5 1.4
           cd android && ./gradlew assembleRelease bundleRelease --no-daemon -q && cd ..
           cp android/app/build/outputs/apk/release/app-release.apk 'المحاسب-الشخصي-v1.4.apk'
