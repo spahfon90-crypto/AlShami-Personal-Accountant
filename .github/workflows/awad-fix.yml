@@ -98,21 +98,21 @@ jobs:
           setTimeout(()=>{try{
             console.log('FUNCS',ev("Object.getOwnPropertyNames(window).filter(k=>/account|tx|sub|screen|render|open|save/i.test(k)).join(',')"));console.log('BUTTONS',[...d.querySelectorAll('button')].map(b=>(b.id||'')+':'+b.textContent.trim().slice(0,16)).join(' | '));console.log('VARS',ev("['appData','accounts','state','currentAccountId','editingTxId'].map(k=>{try{return k+':'+typeof eval(k)}catch(e){return k+':undef'}}).join(',')"));
             console.log('INPUTS',[...d.querySelectorAll('input')].map(f=>f.id).join(','));
-            ev('openAccountForm()');d.getElementById('new-account-name').value='عوض';submitInput('new-account-name');
-            const accId=ev('appData.accounts[0].id');ev(`openAccount('${accId}')`);
-            ev("openTxForm('out')");assert(d.getElementById('txTypeGroup').style.display==='none','toggle hidden add');
+            [...d.querySelectorAll('button')].find(b=>b.textContent.includes('إضافة ملف حسابات')).click();d.getElementById('new-account-name').value='عوض';submitInput('new-account-name');
+            console.log('APPDATA',ev('JSON.stringify(appData)').slice(0,600));const accEl=[...d.querySelectorAll('*')].find(e=>e.children.length===0&&e.textContent.trim()==='عوض');if(accEl)(accEl.closest('[onclick],button,a,div')||accEl).click();console.log('CUR',ev('getCurrentActiveScreenId()'));
+            [...d.querySelectorAll('button')].find(b=>b.textContent.trim().startsWith('منصرف')).click();assert(d.getElementById('txTypeGroup').style.display==='none','toggle hidden add');
             d.getElementById('tx-amount').value='1000';d.getElementById('tx-desc').value='عملية اختبار';submitInput('tx-amount');
             const txId=ev('appData.accounts[0].transactions[0].id');assert(bal()===-1000,'out عليه -1000 got '+bal());
-            ev(`openSubScreen('${txId}')`);ev("openSubForm('in')");d.getElementById('sub-amount').value='100';d.getElementById('sub-desc').value='فرعي وارد';submitInput('sub-amount');
+            console.log('TXROW CLICK');const row=[...d.querySelectorAll('*')].find(e=>e.children.length===0&&e.textContent.includes('عملية اختبار'));if(row)(row.closest('[onclick],button,a,div')||row).click();console.log('CUR2',ev('getCurrentActiveScreenId()'));const inBtn=[...d.querySelectorAll('button')].find(b=>b.textContent.trim().startsWith('وارد'));if(inBtn)inBtn.click();console.log('CUR3',ev('getCurrentActiveScreenId()'));d.getElementById('tx-amount').value='100';d.getElementById('tx-desc').value='فرعي وارد';submitInput('tx-amount');
             assert(ev('getTxEffectiveType(appData.accounts[0].transactions[0])')==='out','sub stays عليه not له');
             assert(ev('getTxEffectiveAmount(appData.accounts[0].transactions[0])')===900,'effective 900');
             assert(bal()===-900,'balance -900 عليه got '+bal());
-            ev(`openTxForm('out','${txId}')`);assert(d.getElementById('txTypeGroup').style.display!=='none','toggle visible edit');
+            ev("openTxForm('out',appData.accounts[0].transactions[0])");assert(d.getElementById('txTypeGroup').style.display!=='none','toggle visible edit');
             d.getElementById('txTypeIn').click();assert(ev('currentTxType')==='in','toggled وارد');submitInput('tx-amount');
             assert(bal()===1100,'after toggle +1100 له got '+bal());
-            ev(`openTxForm('in','${txId}')`);d.getElementById('txTypeOut').click();submitInput('tx-amount');
+            ev("openTxForm('in',appData.accounts[0].transactions[0])");d.getElementById('txTypeOut').click();submitInput('tx-amount');
             assert(bal()===-900,'toggle back عليه -900 got '+bal());
-            ev(`openSubScreen('${txId}')`);ev('handleBackNavigation()');console.log('CUR after sub back',ev('getCurrentActiveScreenId()'));assert(ev('getCurrentActiveScreenId()')!=='sub-account-screen','back العمليات');
+            ev("showScreen('sub-account-screen')");ev('handleBackNavigation()');console.log('CUR after sub back',ev('getCurrentActiveScreenId()'));assert(ev('getCurrentActiveScreenId()')!=='sub-account-screen','back العمليات');
             ev('handleBackNavigation()');assert(d.getElementById('home-screen').classList.contains('active'),'back الواجهة');
             ev('handleBackNavigation()');assert(d.getElementById('exitModal').classList.contains('active'),'back exit dialog');
             assert(d.getElementById('exitModal').textContent.includes('هل تريد الخروج؟'),'dialog text');
