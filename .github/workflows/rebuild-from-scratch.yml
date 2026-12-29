@@ -74,7 +74,7 @@ jobs:
           add.click();await tick();f_name.value='فرعي للحذف';f_save.click();await tick();document.querySelectorAll('[data-del]')[1].click();await tick();yes.click();await tick();ok('delete-sub',!txt().includes('فرعي للحذف'));
           back.click();await tick();ok('back-to-home',txt().includes('بحث عن حساب رئيسي'));q('[data-edit]').click();await tick();f_name.value='رئيسي معدل';f_save.click();await tick();ok('edit-main',txt().includes('رئيسي معدل'));
           let sr=q('#search');sr.value='لا يوجد';sr.dispatchEvent(new Event('input',{bubbles:true}));await tick();ok('search',txt().includes('لا توجد'));sr=q('#search');sr.value='';sr.dispatchEvent(new Event('input',{bubbles:true}));await tick();
-          export.click();await tick();ok('export-click',true);
+          document.getElementById('export').click();await tick();ok('export-click',true);
           let file=new File([JSON.stringify(db)],'b.json',{type:'application/json'}),dt=new DataTransfer();dt.items.add(file);let inp=document.getElementById('importFile');inp.files=dt.files;window.alert=()=>{};inp.dispatchEvent(new Event('change',{bubbles:true}));await tick();await tick();ok('import',txt().includes('رئيسي معدل'));
           back.click();await tick();ok('back-exit-dialog',txt().includes('الخروج من التطبيق'));exit_no.click();await tick();ok('exit-cancel',!txt().includes('الخروج من التطبيق'));
           log.push('TEST_PASS '+log.length+' checks');}catch(e){log.push('TEST_FAIL '+e.message)}
