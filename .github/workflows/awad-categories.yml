@@ -70,7 +70,7 @@ jobs:
             $('app').innerHTML=`<div class="crumb">العملاء ← ${esc(c.name)} ← العمليات الرئيسية</div>`+summary(t.lah,t.alayh,t.net,'له','عليه','رصيد العميل')+toolbar()+
             `<div class="muted" style="margin:0 2px 8px">اضغط العملية الرئيسية للدخول إليها واعتماد عملية فرعية (عوض) داخلها. المبلغ الظاهر هو المتبقي بعد الفرعي.</div>`+
             `<div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>له</th><th>عليه</th><th>البيان / التصنيف</th><th>الرصيد</th></tr></thead><tbody>`+
-            (rows.length?rows.map(({o,run})=>{let n=netOp(o);return `<tr data-act="open-op" data-id="${o.id}" style="cursor:pointer"><td>${esc(o.date)}</td><td class="in-t">${n>0?fmt(n):''}</td><td class="out-t">${n<0?fmt(-n):''}</td><td>${esc(o.note||'عملية رئيسية')}<div class="muted">🏷 ${esc(o.cat)} · الأصلي ${fmt(o.amount)} ${o.type==='in'?'له':'عليه'}${o.subs.length?' · فرعي '+fmt(Math.abs(subSum(o)))+' ('+o.subs.length+')':''} · اضغط للدخول</div></td><td>${fmt(run)}</td></tr>`}).join(''):'<tr><td colspan="5" class="empty">لا توجد عمليات رئيسية مطابقة</td></tr>')+
+            (rows.length?rows.map(({o,run})=>{let n=netOp(o);return `<tr data-act="open-op" data-id="${o.id}" style="cursor:pointer"><td>${esc(o.date)}</td><td class="in-t">${n>0?fmt(n):''}</td><td class="out-t">${n<0?fmt(-n):''}</td><td>${esc(o.note||'عملية رئيسية')}<div class="muted">المجال: ${esc(o.cat)} · الأصلي ${fmt(o.amount)} ${o.type==='in'?'له':'عليه'}${o.subs.length?' · فرعي '+fmt(Math.abs(subSum(o)))+' ('+o.subs.length+')':''} · اضغط للدخول</div></td><td>${fmt(run)}</td></tr>`}).join(''):'<tr><td colspan="5" class="empty">لا توجد عمليات رئيسية مطابقة</td></tr>')+
             `</tbody></table></div>`;
           }
           function renderSubs(){
@@ -78,9 +78,9 @@ jobs:
             let n=netOp(o),run=signed(o);
             $('app').innerHTML=`<div class="crumb">${esc(c.name)} ← العمليات الرئيسية ← عملية رئيسية ← الفرعية</div>`+
             summary(Math.abs(signed(o)),Math.abs(subSum(o)),n,o.type==='in'?'الأصلي له':'الأصلي عليه','مجموع الفرعي','المتبقي / الرصيد')+
-            `<article class="card"><div class="row"><div><div class="name">${esc(o.note||'عملية رئيسية')}</div><div class="muted">${esc(o.date)} · 🏷 ${esc(o.cat)} · ${o.type==='in'?'له':'عليه'} ${fmt(o.amount)}</div></div><div class="bal ${n>=0?'pos':'neg'}">${fmt(n)}</div></div><div class="actions"><button class="btn small gold" data-act="add-sub">＋ اعتماد عملية فرعية</button><button class="btn small ghost" data-act="edit-op">تعديل الرئيسية</button><button class="btn small danger" data-act="del-op">حذف الرئيسية</button></div></article>`+
+            `<article class="card"><div class="row"><div><div class="name">${esc(o.note||'عملية رئيسية')}</div><div class="muted">${esc(o.date)} · المجال: ${esc(o.cat)} · ${o.type==='in'?'له':'عليه'} ${fmt(o.amount)}</div></div><div class="bal ${n>=0?'pos':'neg'}">${fmt(n)}</div></div><div class="actions"><button class="btn small gold" data-act="add-sub">＋ اعتماد عملية فرعية</button><button class="btn small ghost" data-act="edit-op">تعديل الرئيسية</button><button class="btn small danger" data-act="del-op">حذف الرئيسية</button></div></article>`+
             `<div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>له</th><th>عليه</th><th>البيان / التصنيف</th><th>المتبقي</th></tr></thead><tbody>`+
-            (o.subs.length?o.subs.map(s=>{run+=signed(s);return `<tr><td>${esc(s.date)}</td><td class="in-t">${s.type==='in'?fmt(s.amount):''}</td><td class="out-t">${s.type==='out'?fmt(s.amount):''}</td><td>${esc(s.note||'عملية فرعية')}<div class="muted">🏷 ${esc(s.cat)}</div><div class="actions"><button class="btn small ghost" data-act="edit-sub" data-id="${s.id}">تعديل</button><button class="btn small danger" data-act="del-sub" data-id="${s.id}">حذف</button></div></td><td>${fmt(run)}</td></tr>`}).join(''):'<tr><td colspan="5" class="empty">لا توجد عملية فرعية بعد. اضغط «＋ عملية فرعية» لاعتماد عوض داخل هذه العملية.</td></tr>')+
+            (o.subs.length?o.subs.map(s=>{run+=signed(s);return `<tr><td>${esc(s.date)}</td><td class="in-t">${s.type==='in'?fmt(s.amount):''}</td><td class="out-t">${s.type==='out'?fmt(s.amount):''}</td><td>${esc(s.note||'عملية فرعية')}<div class="muted">المجال: ${esc(s.cat)}</div><div class="actions"><button class="btn small ghost" data-act="edit-sub" data-id="${s.id}">تعديل</button><button class="btn small danger" data-act="del-sub" data-id="${s.id}">حذف</button></div></td><td>${fmt(run)}</td></tr>`}).join(''):'<tr><td colspan="5" class="empty">لا توجد عملية فرعية بعد. اضغط «＋ عملية فرعية» لاعتماد عوض داخل هذه العملية.</td></tr>')+
             `</tbody></table></div><div class="muted" style="margin-top:8px">الفرعي يؤثر فورًا في متبقي العملية الرئيسية وفي رصيد العميل، دون احتساب مزدوج.</div>`;
           }
           function renderCats(){
@@ -104,7 +104,7 @@ jobs:
           function formButtons(saveText){return `<div class="row" style="margin-top:14px"><button class="btn gold" data-act="save-form">${saveText}</button><button class="btn ghost" data-act="close">إلغاء</button></div><div id="err" class="err"></div>`}
           let form=null;
           function clientForm(c){form={kind:'client',id:c?c.id:null};sheet(c?'تعديل عميل':'إضافة عميل',field('الاسم',`<input id="fName" value="${esc(c?c.name:'')}" placeholder="اسم العميل">`)+field('الهاتف',`<input id="fPhone" value="${esc(c?c.phone:'')}" placeholder="رقم الهاتف">`)+formButtons('حفظ العميل'))}
-          function catForm(name){form={kind:'cat',id:name||null};sheet(name?'تعديل تصنيف':'إضافة تصنيف',field('اسم التصنيف / المجال',`<input id="fName" value="${esc(name||'')}" placeholder="مثال: مبيعات">`)+formButtons('حفظ التصنيف'))}
+          function catForm(name){form={kind:'cat',id:name||null};sheet(name?'تعديل تصنيف':'إضافة تصنيف',field('اسم المجال داخل العملية',`<input id="fName" value="${esc(name||'')}" placeholder="مثال: مبيعات">`)+formButtons('حفظ التصنيف'))}
           function opForm(kind,o){
             let main=mainOp();
             let defType=o?o.type:(kind==='sub'&&main?(main.type==='in'?'out':'in'):'out');
@@ -112,7 +112,7 @@ jobs:
             sheet(kind==='sub'?(o?'تعديل عملية فرعية':'اعتماد عملية فرعية (عوض)'):(o?'تعديل عملية رئيسية':'إضافة عملية رئيسية'),
             `<div class="seg"><button type="button" id="segIn" class="${defType==='in'?'on':''}" data-act="seg-in">له</button><button type="button" id="segOut" class="${defType==='out'?'on':''}" data-act="seg-out">عليه</button></div>`+
             field('المبلغ',`<input id="fAmount" type="number" inputmode="decimal" min="0" step="any" value="${o?o.amount:''}" placeholder="0">`)+
-            field('التصنيف / المجال',`<select id="fCat">${catOptions(o?o.cat:(kind==='sub'?'قبض':(main?main.cat:'عام')),false)}</select>`)+
+            field('المجال داخل العملية',`<select id="fCat">${catOptions(o?o.cat:(kind==='sub'?'قبض':(main?main.cat:'عام')),false)}</select>`)+
             field('البيان',`<input id="fNote" value="${esc(o?o.note:(kind==='sub'?'عوض فرعي':''))}" placeholder="بيان العملية">`)+
             field('التاريخ',`<input id="fDate" type="date" value="${o?o.date:today()}">`)+formButtons(kind==='sub'?'اعتماد الفرعي':'حفظ العملية'));
           }
