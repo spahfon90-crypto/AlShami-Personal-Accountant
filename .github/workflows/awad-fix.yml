@@ -128,6 +128,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           rm .github/workflows/awad-fix.yml .github/workflows/meta.yml
-          git add index.html .github/workflows/build-apk.yml .github/workflows/awad-fix.yml .github/workflows/meta.yml
+          git add index.html # .github/workflows/build-apk.yml .github/workflows/awad-fix.yml .github/workflows/meta.yml
           git commit -m "إصلاح ملاحظات عوض v1.2"
           git push
