@@ -85,7 +85,7 @@ jobs:
           t=re.sub(r'(VERSION_CODE:\s*"?)2("?\s*)$',r'\g<1>3\2',t,flags=re.M).replace('VERSION_NAME: "1.1"','VERSION_NAME: "1.2"').replace('v1.1','v1.2').replace('-1.1.','-1.2.')
           t=t.replace('## المحاسب الشخصي - الشامي v1.2','## المحاسب الشخصي - الشامي v1.2\n\n- إصلاح إشارة عليه/له والرصيد للحساب الفرعي من جذورها.\n- تبديل نوع العملية (وارد/منصرف) عند التعديل مع انعكاس فوري على عليه/له والرصيد.\n- إزالة شاشة الخروج البيضاء والزر العائم، والخروج بحوار واضح بنفس تصميم البرنامج.\n- الرجوع: العمليات ثم الواجهة ثم حوار هل تريد الخروج؟')
           print('BUILD WF VERSION LINES',[l for l in t.splitlines() if 'VERSION' in l or '1.2' in l])
-          open(w,'w',encoding='utf-8').write(t); print('PATCH OK',len(orig),len(s))
+          open(w,'w',encoding='utf-8').write(t); print('SUBFUNCS',[l.strip()[:160] for l in s.splitlines() if 'function' in l and ('Sub' in l or 'sub' in l)]);print('PATCH OK')
           PY
           mkdir -p /tmp/tp && cd /tmp/tp && npm init -y >/dev/null && npm i jsdom --no-audit --no-fund >/dev/null && cd "$GITHUB_WORKSPACE"
           cat > /tmp/test.js <<'JS'
