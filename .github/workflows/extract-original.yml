@@ -1,0 +1,32 @@
+name: Extract original Awad APK
+on:
+  push:
+    paths: ['.github/workflows/extract-original.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode original APK resources
+        run: |
+          set -e
+          curl -L -o /tmp/apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.10.0/apktool_2.10.0.jar
+          rm -rf /tmp/decoded original-extract
+          java -jar /tmp/apktool.jar d -f -o /tmp/decoded com.alshami.financial_7_byxd.apk || java -jar /tmp/apktool.jar d -f -s -o /tmp/decoded com.alshami.financial_7_byxd.apk
+          mkdir -p original-extract
+          cp /tmp/decoded/AndroidManifest.xml original-extract/ 2>/dev/null || true
+          cp -r /tmp/decoded/res original-extract/ 2>/dev/null || true
+          cp -r /tmp/decoded/assets original-extract/ 2>/dev/null || true
+          python3 -c "import zipfile;z=zipfile.ZipFile('com.alshami.financial_7_byxd.apk');open('original-extract/apk-list.txt','w').write('\n'.join(f'{i.file_size} {i.filename}' for i in z.infolist()))"
+          find original-extract -type f | sort > original-extract/files.txt
+          ls -la original-extract; head -100 original-extract/apk-list.txt
+      - name: Commit extraction
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add original-extract
+          git commit -m 'استخراج تصميم عوض الأصلي من APK' || echo 'لا تغيير'
+          git push
