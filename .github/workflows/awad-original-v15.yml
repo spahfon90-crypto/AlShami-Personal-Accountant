@@ -79,7 +79,7 @@ jobs:
            try: pg.select_option('#txCategory','مصروف')
            except Exception as e: print('category',e)
            pg.locator('#txForm button[type=submit]').click();pg.wait_for_timeout(600)
-           print('SUBBAL',pg.eval_on_selector('#sub-balance','e=>e.outerHTML'));txt=pg.inner_text('#subDetail');print('SUB',txt[:600]);assert pg.inner_text('#sub-balance').strip()=='700' and '400' in txt
+           print('ACCOUNTS',pg.evaluate('JSON.stringify(accounts)'));print('SUBBAL',pg.eval_on_selector('#sub-balance','e=>e.outerHTML'));txt=pg.inner_text('#subDetail');print('SUB',txt[:600]);assert pg.inner_text('#sub-balance').strip()=='700' and '400' in txt
            pg.locator('#back').click();pg.wait_for_timeout(600)
            txt=pg.inner_text('#detail');print('AFTER BACK',txt[:800]);assert '700' in txt
            pg.locator('#transactions .amount').first.click();pg.wait_for_timeout(400);pg.fill('#txAmount','1200');pg.locator('#txForm button[type=submit]').click();pg.wait_for_timeout(600)
