@@ -83,7 +83,7 @@ jobs:
             pg.click('[data-act=edit-sub]'); pg.wait_for_timeout(300)
             pg.click('#seg button[data-v=in]'); pg.click('#save'); pg.wait_for_timeout(300)
             assert '500' in pg.inner_text('#app')
-            pg.screenshot(path='/tmp/awad-v14.png')
+            pg.screenshot(path='./awad-v14.png')
             # back: subs -> operations -> home -> exit dialog signal
             assert pg.evaluate('window.__alshamiBack()')=='ops'
             assert 'عملية رئيسية' in pg.inner_text('#app')
@@ -98,7 +98,7 @@ jobs:
             # client card alayh/lah correct: lah=1500 under له
             assert '1,500' in pg.inner_text('#app')
             assert pg.evaluate('window.__alshamiBack()')=='exit'
-            pg.screenshot(path='/tmp/awad-v14-home.png')
+            pg.screenshot(path='./awad-v14-home.png')
             assert not errs, errs
             b.close()
           print('FULL TEST PASSED v1.4')
@@ -124,14 +124,14 @@ jobs:
       - name: Release v1.4
         env: {GH_TOKEN: '${{ github.token }}'}
         run: |
-          gh release create v1.4 'المحاسب-الشخصي-v1.4.apk' 'المحاسب-الشخصي-v1.4.aab' /tmp/awad-v14.png /tmp/awad-v14-home.png icon.png awad-test.log awad-cert.txt --title 'المحاسب الشخصي v1.4 - عوض' --notes 'عميل ثم عمليات رئيسية، دخول الرئيسية واعتماد فرعي يؤثر فيها، المجال داخل الرئيسية والفرعية، عليه/له صحيح، تعديل الأحمر والتاريخ ووارد/منصرف، رجوع للعمليات ثم الواجهة ثم حوار الخروج، icon.png ومفتاح ثابت، اختبار كامل ناجح.' || gh release upload v1.4 'المحاسب-الشخصي-v1.4.apk' 'المحاسب-الشخصي-v1.4.aab' /tmp/awad-v14.png /tmp/awad-v14-home.png icon.png awad-test.log awad-cert.txt --clobber
+          gh release create v1.4 'المحاسب-الشخصي-v1.4.apk' 'المحاسب-الشخصي-v1.4.aab' ./awad-v14.png ./awad-v14-home.png icon.png awad-test.log awad-cert.txt --title 'المحاسب الشخصي v1.4 - عوض' --notes 'عميل ثم عمليات رئيسية، دخول الرئيسية واعتماد فرعي يؤثر فيها، المجال داخل الرئيسية والفرعية، عليه/له صحيح، تعديل الأحمر والتاريخ ووارد/منصرف، رجوع للعمليات ثم الواجهة ثم حوار الخروج، icon.png ومفتاح ثابت، اختبار كامل ناجح.' || gh release upload v1.4 'المحاسب-الشخصي-v1.4.apk' 'المحاسب-الشخصي-v1.4.aab' ./awad-v14.png ./awad-v14-home.png icon.png awad-test.log awad-cert.txt --clobber
       - uses: actions/upload-artifact@v4
         with:
           name: awad-v14
           path: |
             المحاسب-الشخصي-v1.4.apk
             المحاسب-الشخصي-v1.4.aab
-            /tmp/awad-v14.png
-            /tmp/awad-v14-home.png
+            ./awad-v14.png
+            ./awad-v14-home.png
             icon.png
             awad-test.log
