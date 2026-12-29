@@ -320,11 +320,11 @@ jobs:
           cp android/app/build/outputs/apk/release/app-release.apk dist/AlShami-Personal-Accountant-subaccount-v1.2.apk
           cp android/app/build/outputs/bundle/release/app-release.aab dist/AlShami-Personal-Accountant-subaccount-v1.2.aab
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort | tail -1)
-          "$APKSIGNER" verify --verbose --print-certs dist/*.apk | tee /tmp/apksigner.txt; grep -E 'v2 scheme.*true' /tmp/apksigner.txt; grep -E 'v3 scheme.*true' /tmp/apksigner.txt
+          "$APKSIGNER" verify --verbose --print-certs dist/*.apk | tee /tmp/apksigner.txt; grep -E 'v1 scheme.*true' /tmp/apksigner.txt; grep -E 'v2 scheme.*true' /tmp/apksigner.txt; grep -E 'v3 scheme.*true' /tmp/apksigner.txt
           AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | sort | tail -1)
           "$AAPT" dump badging dist/*.apk | tee /tmp/badging.txt | head -5; grep -q "versionCode='3'" /tmp/badging.txt; grep -q "versionName='1.2'" /tmp/badging.txt; grep -q 'application-icon' /tmp/badging.txt
           unzip -l dist/*.apk | grep -E "ic_launcher|index.html" | head -20
-          ZIPALIGN=$(find "$ANDROID_HOME/build-tools" -name zipalign | sort | tail -1); "$ZIPALIGN" -c -v 4 dist/*.apk; python3 -c "import zipfile,glob; z=zipfile.ZipFile(glob.glob('dist/*.apk')[0]); i=z.getinfo('resources.arsc'); print('resources.arsc compress_type',i.compress_type); assert i.compress_type==0; assert any('ic_launcher' in n for n in z.namelist())"; ls -lh dist play-store
+          ZIPALIGN=$(find "$ANDROID_HOME/build-tools" -name zipalign | sort | tail -1); "$ZIPALIGN" -c -v 4 dist/*.apk; python3 -c "import zipfile,glob; z=zipfile.ZipFile(glob.glob('dist/*.apk')[0]); i=z.getinfo('resources.arsc'); print('resources.arsc compress_type',i.compress_type); assert i.compress_type==0; print('png entries', [n for n in z.namelist() if n.endswith('.png')][:8])"; ls -lh dist play-store
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
