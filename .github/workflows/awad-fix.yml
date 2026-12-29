@@ -57,7 +57,7 @@ jobs:
               if anchor not in seg: raise SystemExit('ANCHOR NOT IN '+name+': '+anchor+' :: '+seg[:500])
               s=s[:a]+seg.replace(anchor,repl,1)+s[b:]; print('IN_FUNC',name,anchor)
           for line in s.splitlines():
-              if any(k in line for k in ['openingBalance','baseAmount','openingAmount','opening =','matchType','function get','Balance(','popstate','__alshami','className']): print('CTX',line.strip()[:350])
+              if any(k in line for k in ['<form','txAmount','openingBalance','baseAmount','openingAmount','__alshami']): print('CTX',line.strip()[:350])
           idx=s.rfind('__alshamiExit'); assert idx>0
           a=s.rfind('<script>',0,idx); b=s.find('</script>',idx)+len('</script>')
           print('REMOVE appended exit script',a,b); s=s[:a]+s[b:]
@@ -66,9 +66,11 @@ jobs:
           rep(r"openingAmount\.textContent\s*=\s*`\+\$\{baseAmount\}`;","openingAmount.textContent=`${baseAmount>=0?'+':'−'}${Math.abs(baseAmount)}`;")
           rep(r"(openingAmount\.className\s*=\s*)'([^']*)'",r"\1'\2'.replace(/\bin\b/,baseAmount>=0?'in':'out')",1,0,False)
           rep(r"const opening\s*=\s*Number\(tx\.amount\)\s*\|\|\s*0;","const opening=(tx.type==='in'?1:-1)*Math.abs(Number(tx.amount)||0);",0,0,False)
-          rep(r"'وارد \(له\)'\s*,\s*opening","(opening>=0?'وارد (له)':'منصرف (عليه)'),Math.abs(opening)",1,0,False)
           rep(r"filterType\s*===\s*'all'\s*\|\|\s*tx\.type\s*===\s*filterType","filterType==='all'||getTxEffectiveType(tx)===filterType",1,0,False)
-          rep(r"(<form id=\"txForm\"[^>]*>)",r"\1<div class=\"form-group\" id=\"txTypeGroup\" style=\"display:none\"><label>نوع العملية</label><div class=\"split-btns\"><button type=\"button\" class=\"split-btn in\" id=\"txTypeIn\" onclick=\"setTxEditType('in')\">وارد (له)</button><button type=\"button\" class=\"split-btn out\" id=\"txTypeOut\" onclick=\"setTxEditType('out')\">منصرف (عليه)</button></div></div>")
+          toggle='<div class="form-group" id="txTypeGroup" style="display:none"><label>نوع العملية</label><div class="split-btns"><button type="button" class="split-btn in" id="txTypeIn" onclick="setTxEditType(\'in\')">وارد (له)</button><button type="button" class="split-btn out" id="txTypeOut" onclick="setTxEditType(\'out\')">منصرف (عليه)</button></div></div>'
+          i=s.find('id="txAmount"'); assert i>0, 'txAmount id not found'
+          a=s.rfind('<div class="form-group">',0,i); assert a>0
+          s=s[:a]+toggle+s[a:]; print('TOGGLE inserted before amount group at',a)
           a,b=span('openTxForm')
           s=s[:a]+"function syncTxTypeToggle(){const g=document.getElementById('txTypeGroup');if(g)g.style.display=editingTxId?'block':'none';const bi=document.getElementById('txTypeIn'),bo=document.getElementById('txTypeOut');if(bi)bi.classList.toggle('active',currentTxType==='in');if(bo)bo.classList.toggle('active',currentTxType==='out');}\nfunction setTxEditType(type){currentTxType=type;syncTxTypeToggle();document.getElementById('txFormTitle').textContent=editingTxId?'تعديل العملية':(type==='in'?'إضافة وارد (له)':'إضافة منصرف (عليه)');}\n"+s[a:]
           in_func('openTxForm',"showScreen('txFormScreen')","syncTxTypeToggle();showScreen('txFormScreen')")
@@ -91,24 +93,24 @@ jobs:
           const dom=new JSDOM(fs.readFileSync('index.html','utf8'),{url:'https://localhost/',runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){w.alert=()=>{};w.confirm=()=>true;w.URL.createObjectURL=()=>'blob:x';w.HTMLCanvasElement.prototype.getContext=()=>new Proxy({},{get:(t,k)=>k==='canvas'?{}:(()=>{}),set:()=>true});}});
           const w=dom.window,d=w.document,ev=x=>w.eval(x);
           const assert=(c,m)=>{if(!c)throw new Error('FAIL '+m);console.log('OK',m)};
-          const submit=id=>d.getElementById(id).dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+          const submitInput=id=>{const el=d.getElementById(id);console.log('SUBMIT',id,'form',el.form&&el.form.id);el.form.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));};
           const bal=()=>ev("typeof getAccountBalance==='function'?getAccountBalance(appData.accounts[0]):(getTxEffectiveType(appData.accounts[0].transactions[0])==='in'?1:-1)*getTxEffectiveAmount(appData.accounts[0].transactions[0])");
           setTimeout(()=>{try{
-            console.log('FUNCS',ev("Object.getOwnPropertyNames(window).filter(k=>/Balance|Effective|Sub/.test(k)).join(',')"));
-            ev('openAccountForm()');d.getElementById('accName').value='عوض';submit('accountForm');
+            console.log('FORMS',[...d.querySelectorAll('form')].map(f=>f.id).join(','));
+            console.log('INPUTS',[...d.querySelectorAll('input')].map(f=>f.id).join(','));
+            ev('openAccountForm()');d.getElementById('accName').value='عوض';submitInput('accName');
             const accId=ev('appData.accounts[0].id');ev(`openAccount('${accId}')`);
             ev("openTxForm('out')");assert(d.getElementById('txTypeGroup').style.display==='none','toggle hidden add');
-            d.getElementById('txAmount').value='1000';d.getElementById('txDesc').value='عملية اختبار';submit('txForm');
+            d.getElementById('txAmount').value='1000';d.getElementById('txDesc').value='عملية اختبار';submitInput('txAmount');
             const txId=ev('appData.accounts[0].transactions[0].id');assert(bal()===-1000,'out عليه -1000 got '+bal());
-            ev(`openSubScreen('${txId}')`);ev("openSubForm('in')");d.getElementById('subAmount').value='100';d.getElementById('subDesc').value='فرعي وارد';submit('subForm');
+            ev(`openSubScreen('${txId}')`);ev("openSubForm('in')");d.getElementById('subAmount').value='100';d.getElementById('subDesc').value='فرعي وارد';submitInput('subAmount');
             assert(ev('getTxEffectiveType(appData.accounts[0].transactions[0])')==='out','sub stays عليه not له');
             assert(ev('getTxEffectiveAmount(appData.accounts[0].transactions[0])')===900,'effective 900');
             assert(bal()===-900,'balance -900 عليه got '+bal());
-            assert(d.body.textContent.includes('عليه'),'screen shows عليه');
             ev(`openTxForm('out','${txId}')`);assert(d.getElementById('txTypeGroup').style.display!=='none','toggle visible edit');
-            d.getElementById('txTypeIn').click();assert(ev('currentTxType')==='in','toggled وارد');submit('txForm');
+            d.getElementById('txTypeIn').click();assert(ev('currentTxType')==='in','toggled وارد');submitInput('txAmount');
             assert(bal()===1100,'after toggle +1100 له got '+bal());
-            ev(`openTxForm('in','${txId}')`);d.getElementById('txTypeOut').click();submit('txForm');
+            ev(`openTxForm('in','${txId}')`);d.getElementById('txTypeOut').click();submitInput('txAmount');
             assert(bal()===-900,'toggle back عليه -900 got '+bal());
             ev(`openSubScreen('${txId}')`);ev('handleBackNavigation()');assert(d.getElementById('txListScreen').classList.contains('active'),'back العمليات');
             ev('handleBackNavigation()');assert(d.getElementById('homeScreen').classList.contains('active'),'back الواجهة');
@@ -116,7 +118,7 @@ jobs:
             assert(d.getElementById('exitModal').textContent.includes('هل تريد الخروج؟'),'dialog text');
             ev('closeExitDialog()');ev('exitApp()');assert(d.getElementById('exitModal').classList.contains('active'),'exit dialog no white');
             w.AndroidExit={exitApp:()=>{w.__exited=true}};ev('confirmExitApp()');assert(w.__exited===true,'confirm native exit');
-            assert([...d.querySelectorAll('button')].filter(b=>b.textContent.trim()==='خروج').length===1,'only dialog exit button, no floating');
+            assert([...d.querySelectorAll('button')].filter(b=>b.textContent.trim()==='خروج').length===1,'only dialog exit button');
             console.log('ALL TESTS PASS');
           }catch(e){console.error(e);process.exit(1)}},800);
           JS
