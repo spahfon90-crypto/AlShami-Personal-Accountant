@@ -53,7 +53,7 @@ jobs:
             b=pw.chromium.launch(); pg=b.new_page(viewport={'width':412,'height':915})
             errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
             pg.goto(url); pg.wait_for_timeout(400)
-            assert 'المحاسب الشخصي' in pg.inner_text('body')
+            assert 'المحاسب الشخصي' in pg.inner_text('body'); pg.screenshot(path='./awad-v14.png', full_page=True); pg.screenshot(path='./awad-v14-home.png', full_page=True)
             # client then main operations
             pg.click('[data-act=add-client]'); pg.wait_for_timeout(300)
             ins=pg.locator('#sheet input'); ins.nth(0).fill('عميل عوض'); ins.nth(1).fill('0500000000')
