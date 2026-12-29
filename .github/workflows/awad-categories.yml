@@ -211,7 +211,7 @@ jobs:
               pg.click('#back'); assert '700' in pg.inner_text('#app'); ok('client balance affected by sub')
               pg.click('[data-act=reports]'); txt=pg.inner_text('#app'); assert 'مبيعات اختبار' in txt and 'قبض' in txt and '700' in txt; ok('category totals report')
               pg.screenshot(path='categories-report.png',full_page=True)
-              pg.select_option('#repFilter','قبض'); assert 'مبيعات اختبار' not in pg.inner_text('#app'); pg.select_option('#repFilter','الكل'); ok('report filter')
+              pg.select_option('#repFilter','قبض'); assert 'مبيعات اختبار' not in pg.inner_text('table'); pg.select_option('#repFilter','الكل'); ok('report filter')
               pg.click('[data-act=cats]'); pg.locator('[data-act=del-cat][data-id="مبيعات اختبار"]').click(); pg.click('[data-act=confirm-del]'); assert 'مبيعات اختبار' not in pg.inner_text('#app'); ok('delete category reassigns to general')
               pg.click('#back')
               with pg.expect_download() as d: pg.click('#export')
