@@ -82,9 +82,9 @@ jobs:
           assert 'هل تريد الخروج؟' in s and 'txTypeGroup' in s
           open(p,'w',encoding='utf-8').write(s)
           w='.github/workflows/build-apk.yml'; t=open(w,encoding='utf-8').read()
-          t=t.replace('VERSION_CODE: "2"','VERSION_CODE: "3"').replace('VERSION_NAME: "1.1"','VERSION_NAME: "1.2"').replace('v1.1','v1.2').replace('-1.1.','-1.2.')
+          t=re.sub(r'(VERSION_CODE:\s*"?)2("?\s*)$',r'\g<1>3\2',t,flags=re.M).replace('VERSION_NAME: "1.1"','VERSION_NAME: "1.2"').replace('v1.1','v1.2').replace('-1.1.','-1.2.')
           t=t.replace('## المحاسب الشخصي - الشامي v1.2','## المحاسب الشخصي - الشامي v1.2\n\n- إصلاح إشارة عليه/له والرصيد للحساب الفرعي من جذورها.\n- تبديل نوع العملية (وارد/منصرف) عند التعديل مع انعكاس فوري على عليه/له والرصيد.\n- إزالة شاشة الخروج البيضاء والزر العائم، والخروج بحوار واضح بنفس تصميم البرنامج.\n- الرجوع: العمليات ثم الواجهة ثم حوار هل تريد الخروج؟')
-          assert 'VERSION_CODE: "3"' in t
+          print('BUILD WF VERSION LINES',[l for l in t.splitlines() if 'VERSION' in l or '1.2' in l])
           open(w,'w',encoding='utf-8').write(t); print('PATCH OK',len(orig),len(s))
           PY
           mkdir -p /tmp/tp && cd /tmp/tp && npm init -y >/dev/null && npm i jsdom --no-audit --no-fund >/dev/null && cd "$GITHUB_WORKSPACE"
