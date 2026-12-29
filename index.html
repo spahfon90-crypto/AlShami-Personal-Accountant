@@ -1,67 +1,149 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>المحاسب الشخصي - الشامي</title><style>
 :root{--p:#0f766e;--p2:#115e59;--bg:#f3f7f6;--card:#fff;--ink:#17332f;--mut:#6b7f7a;--red:#dc2626;--green:#16a34a;--line:#dbe7e3;--gold:#f59e0b}*{box-sizing:border-box;font-family:system-ui,Tahoma,Arial}body{margin:0;background:var(--bg);color:var(--ink)}header{background:linear-gradient(135deg,var(--p2),var(--p));color:#fff;padding:18px 16px 22px;border-radius:0 0 24px 24px;position:sticky;top:0;z-index:5}h1{margin:0;font-size:25px}.sub{opacity:.9;margin-top:4px}.bar{display:flex;gap:8px;align-items:center;margin-top:14px}button{border:0;border-radius:12px;padding:11px 14px;font-size:16px;cursor:pointer;background:#e8f2ef;color:var(--ink)}button:active{transform:scale(.98)}.primary{background:var(--p);color:#fff;font-weight:700}.gold{background:var(--gold);color:#fff;font-weight:700}.danger{background:#fee2e2;color:var(--red);font-weight:700}.ghost{background:rgba(255,255,255,.18);color:#fff}main{padding:14px;max-width:760px;margin:auto}.summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}.sum{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}.sum b{display:block;font-size:20px;margin-top:4px}.lah{color:var(--green)}.alayh{color:var(--red)}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:17px;background:#fff}.search{margin-bottom:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:0 2px 8px #0001;cursor:pointer}.card h3{margin:0 0 10px;font-size:20px}.nums{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center}.nums div{background:#f7faf9;border-radius:12px;padding:8px 2px}.nums b{display:block}.row{display:flex;gap:8px;margin-top:10px}.row button{flex:1}.empty{text-align:center;color:var(--mut);padding:35px 10px}.crumb{font-weight:700;margin:4px 2px 12px;color:var(--p2)}table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden}th{background:var(--p);color:#fff;padding:10px 4px;font-size:14px}td{border-bottom:1px solid var(--line);padding:9px 4px;text-align:center;vertical-align:middle}.datebtn{background:#eef6f4;font-size:13px;padding:8px 5px;white-space:nowrap}.amt{font-weight:800;font-size:16px;padding:8px 5px;min-width:58px}.amt.out{background:#fee2e2;color:var(--red)}.amt.in{background:#dcfce7;color:var(--green)}.note{text-align:right;min-width:70px}.bal{font-weight:700;font-size:13px}.overlay{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-end;justify-content:center;z-index:20}.sheet{background:#fff;width:min(560px,100%);border-radius:22px 22px 0 0;padding:18px;max-height:92vh;overflow:auto}.sheet h2{margin:0 0 14px}.sheet label{display:block;margin:10px 0 5px;color:var(--mut)}.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.seg button.sel-in{background:var(--green);color:#fff;font-weight:800}.seg button.sel-out{background:var(--red);color:#fff;font-weight:800}.hint{color:var(--mut);font-size:13px;margin:8px 2px}#testlog{white-space:pre-wrap;background:#111;color:#7CFC00;padding:12px;display:none;direction:ltr;text-align:left}
 </style></head><body><header><h1>📒 المحاسب الشخصي</h1><div class="sub">الشامي لإدارة الحسابات</div><div class="bar"><button id="back" class="ghost">⬅ رجوع</button><button id="add" class="gold">＋ إضافة</button><button id="export" class="ghost">تصدير</button><button id="importBtn" class="ghost">استيراد</button><input id="importFile" type="file" accept=".json,application/json" hidden></div></header><main id="app"></main><div id="modal"></div><pre id="testlog"></pre><script>
-const KEY='alshami_clean_v2';let db=load(),view={level:'home',main:null,sub:null},query='';
-function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||{mains:[]}}catch(e){return{mains:[]}}}
-function save(){localStorage.setItem(KEY,JSON.stringify(db))}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function fmt(n){return Math.abs(+n||0).toLocaleString('en-US',{maximumFractionDigits:2})}
-function totalsOps(ops){let lah=0,alayh=0;ops.forEach(o=>o.type==='in'?lah+=+o.amount:alayh+=+o.amount);return{lah,alayh,net:lah-alayh}}
-function totalsSub(s){return totalsOps(s.ops)} function totalsMain(m){let t={lah:0,alayh:0,net:0};m.subs.forEach(s=>{let x=totalsSub(s);t.lah+=x.lah;t.alayh+=x.alayh});t.net=t.lah-t.alayh;return t}
-function totalsAll(){let t={lah:0,alayh:0,net:0};db.mains.forEach(m=>{let x=totalsMain(m);t.lah+=x.lah;t.alayh+=x.alayh});t.net=t.lah-t.alayh;return t}
-function netText(t){return t.net>0?'له '+fmt(t.net):t.net<0?'عليه '+fmt(t.net):'متوازن 0'}
-function sumHtml(t){return `<div class="summary"><div class="sum">له (وارد)<b class="lah">${fmt(t.lah)}</b></div><div class="sum">عليه (منصرف)<b class="alayh">${fmt(t.alayh)}</b></div><div class="sum">الصافي<b class="${t.net<0?'alayh':'lah'}">${netText(t)}</b></div></div>`}
-function cardHtml(name,t,kind,id){return `<div class="card" data-open="${id}"><h3>${kind==='main'?'👤':'📂'} ${esc(name)}</h3><div class="nums"><div>له<b class="lah">${fmt(t.lah)}</b></div><div>عليه<b class="alayh">${fmt(t.alayh)}</b></div><div>الصافي<b class="${t.net<0?'alayh':'lah'}">${netText(t)}</b></div></div><div class="row"><button data-edit="${id}">✏️ تعديل</button><button class="danger" data-del="${id}">🗑 حذف</button></div></div>`}
-function curMain(){return db.mains.find(m=>m.id===view.main)} function curSub(){let m=curMain();return m&&m.subs.find(s=>s.id===view.sub)}
-function render(){let a=document.getElementById('app');document.getElementById('add').textContent=view.level==='home'?'＋ حساب رئيسي':view.level==='subs'?'＋ حساب فرعي':'＋ حركة';
-if(view.level==='home'){let list=db.mains.filter(m=>m.name.includes(query));a.innerHTML=sumHtml(totalsAll())+`<input class="search" id="search" placeholder="🔎 بحث عن حساب رئيسي" value="${esc(query)}">`+(list.length?list.map(m=>cardHtml(m.name,totalsMain(m),'main',m.id)).join(''):'<div class="empty">لا توجد حسابات رئيسية بعد<br>اضغط «حساب رئيسي» للبدء</div>')}
-else if(view.level==='subs'){let m=curMain();if(!m){view.level='home';return render()}let list=m.subs.filter(s=>s.name.includes(query));a.innerHTML=`<div class="crumb">👤 ${esc(m.name)} ← الحسابات الفرعية</div>`+sumHtml(totalsMain(m))+`<input class="search" id="search" placeholder="🔎 بحث عن حساب فرعي" value="${esc(query)}">`+(list.length?list.map(s=>cardHtml(s.name,totalsSub(s),'sub',s.id)).join(''):'<div class="empty">لا توجد حسابات فرعية بعد</div>')}
-else{let m=curMain(),s=curSub();if(!s){view.level='subs';return render()}let ops=[...s.ops].sort((x,y)=>x.date.localeCompare(y.date)||x.id.localeCompare(y.id));let run=0;let rows=ops.map(o=>{run+=o.type==='in'?+o.amount:-+o.amount;return `<tr><td><button class="datebtn" data-date="${o.id}" title="تعديل التاريخ ووارد/منصرف">${esc(o.date)}</button></td><td class="note">${esc(o.note||'—')}</td><td>${o.type==='in'?`<button class="amt in" data-amt="${o.id}">${fmt(o.amount)}</button>`:'—'}</td><td>${o.type==='out'?`<button class="amt out" data-amt="${o.id}" title="اضغط الأحمر لتعديل الحركة">${fmt(o.amount)}</button>`:'—'}</td><td class="bal ${run<0?'alayh':'lah'}">${run>0?'له '+fmt(run):run<0?'عليه '+fmt(run):'0'}</td></tr>`}).join('');a.innerHTML=`<div class="crumb">👤 ${esc(m.name)} ← 📂 ${esc(s.name)} ← العمليات</div>`+sumHtml(totalsSub(s))+`<div class="hint">اضغط المبلغ الأحمر لتعديل الحركة، واضغط التاريخ لتعديل التاريخ أو وارد/منصرف.</div>`+(ops.length?`<table><tr><th>التاريخ</th><th>البيان</th><th>وارد / له</th><th>منصرف / عليه</th><th>الرصيد</th></tr>${rows}</table>`:'<div class="empty">لا توجد عمليات بعد</div>')}
-bind();}
-function bind(){let q=document.getElementById('search');if(q)q.oninput=e=>{query=e.target.value;let p=q.selectionStart;render();let n=document.getElementById('search');n.focus();n.setSelectionRange(p,p)};
-document.querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>{query='';if(view.level==='home'){view={level:'subs',main:el.dataset.open,sub:null}}else{view.level='ops';view.sub=el.dataset.open}render()});
-document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=e=>{e.stopPropagation();editAccount(b.dataset.edit)});
-document.querySelectorAll('[data-del]').forEach(b=>b.onclick=e=>{e.stopPropagation();confirmBox('حذف هذا الحساب وكل ما تحته؟',()=>{if(view.level==='home')db.mains=db.mains.filter(m=>m.id!==b.dataset.del);else curMain().subs=curMain().subs.filter(s=>s.id!==b.dataset.del);save();render()})});
-document.querySelectorAll('[data-amt]').forEach(b=>b.onclick=()=>editMove(b.dataset.amt));
-document.querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>editDateType(b.dataset.date));}
-function sheet(html){document.getElementById('modal').innerHTML=`<div class="overlay" id="ov"><div class="sheet">${html}</div></div>`;document.getElementById('ov').onclick=e=>{if(e.target.id==='ov')closeSheet()}}
-function closeSheet(){document.getElementById('modal').innerHTML=''}
-function confirmBox(msg,fn){sheet(`<h2>تأكيد</h2><p>${esc(msg)}</p><div class="row"><button class="danger" id="yes">نعم، حذف</button><button id="no">إلغاء</button></div>`);yes.onclick=()=>{closeSheet();fn()};no.onclick=closeSheet}
-function editAccount(id){let isNew=!id;let obj=isNew?null:(view.level==='home'?db.mains.find(m=>m.id===id):curMain().subs.find(s=>s.id===id));let title=view.level==='home'?'حساب رئيسي':'حساب فرعي';sheet(`<h2>${isNew?'إضافة':'تعديل'} ${title}</h2><label>الاسم</label><input id="f_name" value="${esc(obj?obj.name:'')}" placeholder="اسم ${title}"><div class="row"><button class="primary" id="f_save">حفظ</button><button id="f_cancel">إلغاء</button></div>`);f_cancel.onclick=closeSheet;f_save.onclick=()=>{let n=f_name.value.trim();if(!n)return alert('اكتب الاسم');if(isNew){if(view.level==='home')db.mains.push({id:uid(),name:n,subs:[]});else curMain().subs.push({id:uid(),name:n,ops:[]})}else obj.name=n;save();closeSheet();render()};setTimeout(()=>f_name.focus(),50)}
-function segHtml(type){return `<div class="seg"><button type="button" id="t_in" class="${type==='in'?'sel-in':''}">وارد / له</button><button type="button" id="t_out" class="${type==='out'?'sel-out':''}">منصرف / عليه</button></div>`}
-function wireSeg(get,set){t_in.onclick=()=>{set('in');t_in.className='sel-in';t_out.className=''};t_out.onclick=()=>{set('out');t_out.className='sel-out';t_in.className=''}}
-function addMove(){let type='in',today=new Date().toISOString().slice(0,10);sheet(`<h2>إضافة حركة</h2><label>النوع</label>${segHtml(type)}<label>المبلغ</label><input id="f_amt" type="number" inputmode="decimal" min="0" step="any"><label>البيان</label><input id="f_note" placeholder="بيان الحركة"><label>التاريخ</label><input id="f_date" type="date" value="${today}"><div class="row"><button class="primary" id="f_save">حفظ الحركة</button><button id="f_cancel">إلغاء</button></div>`);wireSeg(()=>type,v=>type=v);f_cancel.onclick=closeSheet;f_save.onclick=()=>{let amt=+f_amt.value;if(!(amt>0))return alert('اكتب مبلغاً صحيحاً');curSub().ops.push({id:uid(),type,amount:amt,note:f_note.value.trim(),date:f_date.value||today});save();closeSheet();render()}}
-function editMove(id){let o=curSub().ops.find(x=>x.id===id);sheet(`<h2>تعديل الحركة</h2><p class="hint">${o.type==='in'?'وارد / له':'منصرف / عليه'} — لتغيير النوع أو التاريخ اضغط تاريخ الحركة في الجدول.</p><label>المبلغ</label><input id="f_amt" type="number" inputmode="decimal" min="0" step="any" value="${o.amount}"><label>البيان</label><input id="f_note" value="${esc(o.note||'')}"><div class="row"><button class="primary" id="f_save">حفظ</button><button id="f_cancel">إلغاء</button></div><div class="row"><button class="danger" id="f_del">🗑 حذف الحركة</button></div>`);f_cancel.onclick=closeSheet;f_save.onclick=()=>{let amt=+f_amt.value;if(!(amt>0))return alert('اكتب مبلغاً صحيحاً');o.amount=amt;o.note=f_note.value.trim();save();closeSheet();render()};f_del.onclick=()=>confirmBox('حذف هذه الحركة؟',()=>{curSub().ops=curSub().ops.filter(x=>x.id!==id);save();render()})}
-function editDateType(id){let o=curSub().ops.find(x=>x.id===id),type=o.type;sheet(`<h2>تعديل التاريخ والنوع</h2><label>التاريخ</label><input id="f_date" type="date" value="${esc(o.date)}"><label>وارد / منصرف</label>${segHtml(type)}<div class="row"><button class="primary" id="f_save">حفظ</button><button id="f_cancel">إلغاء</button></div>`);wireSeg(()=>type,v=>type=v);f_cancel.onclick=closeSheet;f_save.onclick=()=>{if(!f_date.value)return alert('اختر التاريخ');o.date=f_date.value;o.type=type;save();closeSheet();render()}}
-function exitDialog(){sheet(`<h2>الخروج من التطبيق؟</h2><p>هل تريد إغلاق المحاسب الشخصي؟</p><div class="row"><button class="danger" id="exit_yes">خروج</button><button id="exit_no">إلغاء</button></div>`);exit_no.onclick=closeSheet;exit_yes.onclick=()=>{try{window.Capacitor.Plugins.App.exitApp()}catch(e){closeSheet();alert('يمكنك إغلاق التطبيق الآن')}}}
-function goBack(){if(document.getElementById('ov'))return closeSheet();query='';if(view.level==='ops'){view.level='subs';view.sub=null;render()}else if(view.level==='subs'){view={level:'home',main:null,sub:null};render()}else exitDialog()}
-document.getElementById('back').onclick=goBack;
-document.getElementById('add').onclick=()=>view.level==='ops'?addMove():editAccount(null);
-document.getElementById('export').onclick=()=>{let b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='alshami-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
-document.getElementById('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.mains))throw 0;db=d;save();view={level:'home',main:null,sub:null};render();alert('تم الاستيراد بنجاح')}catch(x){alert('ملف نسخة غير صحيح')}e.target.value=''};
-try{window.Capacitor.Plugins.App.addListener('backButton',goBack)}catch(e){}
-history.pushState({},'');addEventListener('popstate',()=>{history.pushState({},'');goBack()});
-const params=new URLSearchParams(location.search);
-if(params.has('demo')){db={mains:[{id:'m1',name:'حساب رئيسي — مثال',subs:[{id:'s1',name:'حساب فرعي — مثال',ops:[{id:'o1',date:'2026-12-28',type:'in',amount:1000,note:'وارد'},{id:'o2',date:'2026-12-29',type:'out',amount:400,note:'منصرف'}]}]}]};view={level:'ops',main:'m1',sub:'s1'}}
-render();
-if(params.has('test')){(async()=>{let log=[],ok=(n,c)=>{log.push((c?'PASS ':'FAIL ')+n);if(!c)throw new Error(n)},tick=()=>new Promise(r=>setTimeout(r,80)),q=s=>document.querySelector(s),txt=()=>document.body.innerText;
-try{localStorage.removeItem(KEY);db={mains:[]};view={level:'home',main:null,sub:null};render();
-add.click();await tick();f_name.value='رئيسي اختبار';f_save.click();await tick();ok('add-main',txt().includes('رئيسي اختبار'));
-q('[data-open]').click();await tick();add.click();await tick();f_name.value='فرعي اختبار';f_cancel.click();await tick();ok('cancel-sub',!txt().includes('فرعي اختبار'));add.click();await tick();f_name.value='فرعي اختبار';f_save.click();await tick();ok('add-sub',txt().includes('فرعي اختبار'));
-q('[data-open]').click();await tick();add.click();await tick();t_in.click();f_amt.value='1000';f_note.value='وارد أول';f_date.value='2026-12-28';f_save.click();await tick();
-add.click();await tick();t_out.click();f_amt.value='400';f_note.value='منصرف أول';f_date.value='2026-12-29';f_save.click();await tick();ok('lah-alayh-net',txt().includes('1,000')&&txt().includes('400')&&txt().includes('له 600'));
-q('.amt.out').click();await tick();ok('red-opens-edit',txt().includes('تعديل الحركة'));f_amt.value='1500';f_note.value='منصرف معدل';f_save.click();await tick();ok('red-edit-net-alayh',txt().includes('عليه 500'));
-document.querySelectorAll('[data-date]')[1].click();await tick();ok('date-opens-edit',txt().includes('تعديل التاريخ والنوع'));t_in.click();f_date.value='2026-12-29';f_save.click();await tick();ok('date-type-edit',txt().includes('2,500')&&txt().includes('له 2,500'));
-add.click();await tick();t_out.click();f_amt.value='10';f_note.value='للحذف';f_save.click();await tick();q('.amt.out').click();await tick();f_del.click();await tick();yes.click();await tick();ok('delete-move',!txt().includes('للحذف'));
-back.click();await tick();ok('back-to-subs',txt().includes('الحسابات الفرعية'));q('[data-edit]').click();await tick();f_name.value='فرعي معدل';f_save.click();await tick();ok('edit-sub',txt().includes('فرعي معدل'));
-add.click();await tick();f_name.value='فرعي للحذف';f_save.click();await tick();document.querySelectorAll('[data-del]')[1].click();await tick();yes.click();await tick();ok('delete-sub',!txt().includes('فرعي للحذف'));
-back.click();await tick();ok('back-to-home',!!q('#search')&&txt().includes('رئيسي اختبار'));q('[data-edit]').click();await tick();f_name.value='رئيسي معدل';f_save.click();await tick();ok('edit-main',txt().includes('رئيسي معدل'));
-let sr=q('#search');sr.value='لا يوجد';sr.dispatchEvent(new Event('input',{bubbles:true}));await tick();ok('search',txt().includes('لا توجد'));sr=q('#search');sr.value='';sr.dispatchEvent(new Event('input',{bubbles:true}));await tick();
-document.getElementById('export').click();await tick();ok('export-click',true);
-let file=new File([JSON.stringify(db)],'b.json',{type:'application/json'}),dt=new DataTransfer();dt.items.add(file);let inp=document.getElementById('importFile');inp.files=dt.files;window.alert=()=>{};inp.dispatchEvent(new Event('change',{bubbles:true}));await tick();await tick();ok('import',txt().includes('رئيسي معدل'));
-back.click();await tick();ok('back-exit-dialog',txt().includes('الخروج من التطبيق'));exit_no.click();await tick();ok('exit-cancel',!txt().includes('الخروج من التطبيق'));
-log.push('TEST_PASS '+log.length+' checks');}catch(e){log.push('TEST_FAIL '+e.message)}
-let el=document.getElementById('testlog');el.style.display='block';el.textContent=log.join('\n');document.title=log[log.length-1];})()}
-</script></body></html>
+          const KEY='alshami-accountant-v1';
+          const DEFAULT_CATS=['عام','بيع','شراء','قبض','دفع','مصروف','أخرى'];
+          let screen='home',curClient=null,curOp=null,q='',catFilter='الكل',repFilter='الكل';
+          const $=id=>document.getElementById(id);
+          const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+          const today=()=>new Date().toISOString().slice(0,10);
+          const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+          const fmt=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
+          const signed=o=>(o.type==='in'?1:-1)*(+o.amount||0);
+          const subSum=o=>(o.subs||[]).reduce((a,s)=>a+signed(s),0);
+          const netOp=o=>signed(o)+subSum(o);
+          function normSub(s){return{id:s.id||uid(),date:s.date||today(),amount:+s.amount||0,type:s.type==='in'?'in':'out',note:s.note||'',cat:s.cat||s.category||'عام'}}
+          function normOp(o,prefix){return{id:o.id||uid(),date:o.date||today(),amount:+o.amount||0,type:o.type==='in'?'in':'out',note:(prefix?prefix+' - ':'')+(o.note||''),cat:o.cat||o.category||'عام',subs:(o.subs||[]).map(normSub)}}
+          function migrate(d){
+            let clients=[],cats=(d&&d.categories&&d.categories.length)?[...d.categories]:[...DEFAULT_CATS];
+            if(d&&d.clients)clients=d.clients.map(c=>({id:c.id||uid(),name:c.name||'',phone:c.phone||'',ops:(c.ops||[]).map(o=>normOp(o))}));
+            else if(d&&d.mains)clients=d.mains.map(c=>({id:c.id||uid(),name:c.name||'',phone:c.phone||'',ops:(c.subs||[]).flatMap(s=>(s.ops||[]).map(o=>normOp(o,s.name)))}));
+            clients.forEach(c=>c.ops.forEach(o=>{[o,...o.subs].forEach(m=>{if(m.cat&&!cats.includes(m.cat))cats.push(m.cat)})}));
+            if(!cats.includes('عام'))cats.unshift('عام');
+            return{clients,categories:cats};
+          }
+          let db;
+          try{db=migrate(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){db=migrate(null)}
+          function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+          save();
+          const client=()=>db.clients.find(c=>c.id===curClient);
+          const mainOp=()=>client()&&client().ops.find(o=>o.id===curOp);
+          function totals(ops){let lah=0,alayh=0;ops.forEach(o=>{let n=netOp(o);if(n>0)lah+=n;else alayh+=-n});return{lah,alayh,net:lah-alayh}}
+          function allOps(){return db.clients.flatMap(c=>c.ops)}
+          function movements(){return allOps().flatMap(o=>[o,...o.subs])}
+          function catTotals(){let m={};db.categories.forEach(c=>m[c]={cat:c,lah:0,alayh:0,net:0,count:0});movements().forEach(o=>{let t=m[o.cat]||(m[o.cat]={cat:o.cat,lah:0,alayh:0,net:0,count:0});if(o.type==='in')t.lah+=+o.amount;else t.alayh+=+o.amount;t.net+=signed(o);t.count++});return Object.values(m)}
+          function summary(a,b,c,la,lb,lc){return `<section class="summary"><div class="nums"><div class="num in"><span>${la}</span><b>${fmt(a)}</b></div><div class="num out"><span>${lb}</span><b>${fmt(b)}</b></div><div class="num net"><span>${lc}</span><b>${fmt(c)}</b></div></div></section>`}
+          function catOptions(sel,all){return (all?['الكل']:[]).concat(db.categories).map(c=>`<option value="${esc(c)}" ${c===sel?'selected':''}>${esc(c)}</option>`).join('')}
+          function toolbar(){return `<div class="toolbar"><input id="search" class="search" placeholder="بحث..." value="${esc(q)}" oninput="q=this.value;renderKeep()"><select id="catFilter" aria-label="تصفية بالمجال / التصنيف" onchange="catFilter=this.value;render()">${catOptions(catFilter,true)}</select></div>`}
+          function matchCatOp(o){return catFilter==='الكل'||o.cat===catFilter||o.subs.some(s=>s.cat===catFilter)}
+          function matchQ(s){return !q||String(s).toLowerCase().includes(q.toLowerCase())}
+          function renderKeep(){render();let s=$('search');if(s){s.focus();s.setSelectionRange(s.value.length,s.value.length)}}
+          function header(){
+            $('back').style.visibility=screen==='home'?'hidden':'visible';
+            $('add').textContent=screen==='home'?'＋ عميل':screen==='ops'?'＋ عملية رئيسية':screen==='subs'?'＋ عملية فرعية':screen==='cats'?'＋ تصنيف':'＋ تصنيف';
+          }
+          function render(){header();({home:renderHome,ops:renderOps,subs:renderSubs,cats:renderCats,reports:renderReports}[screen])()}
+          function renderHome(){
+            let t=totals(allOps());
+            let list=db.clients.filter(c=>matchQ(c.name+' '+c.phone)&&(catFilter==='الكل'||c.ops.some(matchCatOp)));
+            $('app').innerHTML=summary(t.lah,t.alayh,t.net,'له','عليه','الرصيد')+
+            `<div class="row" style="margin-bottom:10px"><button class="btn gold" data-act="cats">🏷 التصنيفات</button><button class="btn" data-act="reports">📊 تقارير التصنيفات</button></div>`+toolbar()+
+            (list.length?list.map(c=>{let ct=totals(c.ops);return `<article class="card" data-act="open-client" data-id="${c.id}"><div class="row"><div><div class="name">${esc(c.name)}</div><div class="muted">${esc(c.phone||'بدون هاتف')} · ${c.ops.length} عملية رئيسية</div></div><div class="bal ${ct.net>=0?'pos':'neg'}">${fmt(ct.net)}</div></div><div class="nums" style="margin-top:10px"><div class="num in"><span>له</span><b>${fmt(ct.lah)}</b></div><div class="num out"><span>عليه</span><b>${fmt(ct.alayh)}</b></div><div class="num net"><span>الرصيد</span><b>${fmt(ct.net)}</b></div></div><div class="actions"><button class="btn small ghost" data-act="edit-client" data-id="${c.id}">تعديل</button><button class="btn small danger" data-act="del-client" data-id="${c.id}">حذف</button></div></article>`}).join(''):'<div class="empty">لا يوجد عملاء بعد. اضغط «＋ عميل» للإضافة.</div>');
+          }
+          function renderOps(){
+            let c=client();if(!c){screen='home';return render()}
+            let t=totals(c.ops),run=0;
+            let rows=c.ops.map(o=>{run+=netOp(o);return{o,run}}).filter(x=>matchCatOp(x.o)&&matchQ(x.o.note+' '+x.o.cat+' '+x.o.date+' '+x.o.amount));
+            $('app').innerHTML=`<div class="crumb">العملاء ← ${esc(c.name)} ← العمليات الرئيسية</div>`+summary(t.lah,t.alayh,t.net,'له','عليه','رصيد العميل')+toolbar()+
+            `<div class="muted" style="margin:0 2px 8px">اضغط العملية الرئيسية للدخول إليها واعتماد عملية فرعية (عوض) داخلها. المبلغ الظاهر هو المتبقي بعد الفرعي.</div>`+
+            `<div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>له</th><th>عليه</th><th>البيان / التصنيف</th><th>الرصيد</th></tr></thead><tbody>`+
+            (rows.length?rows.map(({o,run})=>{let n=netOp(o);return `<tr data-act="open-op" data-id="${o.id}" style="cursor:pointer"><td>${esc(o.date)}</td><td class="in-t">${n>0?fmt(n):''}</td><td class="out-t">${n<0?fmt(-n):''}</td><td>${esc(o.note||'عملية رئيسية')}<div class="muted">المجال: ${esc(o.cat)} · الأصلي ${fmt(o.amount)} ${o.type==='in'?'له':'عليه'}${o.subs.length?' · فرعي '+fmt(Math.abs(subSum(o)))+' ('+o.subs.length+')':''} · اضغط للدخول</div></td><td>${fmt(run)}</td></tr>`}).join(''):'<tr><td colspan="5" class="empty">لا توجد عمليات رئيسية مطابقة</td></tr>')+
+            `</tbody></table></div>`;
+          }
+          function renderSubs(){
+            let c=client(),o=mainOp();if(!c||!o){screen='ops';return render()}
+            let n=netOp(o),run=signed(o);
+            $('app').innerHTML=`<div class="crumb">${esc(c.name)} ← العمليات الرئيسية ← عملية رئيسية ← الفرعية</div>`+
+            summary(Math.abs(signed(o)),Math.abs(subSum(o)),n,o.type==='in'?'الأصلي له':'الأصلي عليه','مجموع الفرعي','المتبقي / الرصيد')+
+            `<article class="card"><div class="row"><div><div class="name">${esc(o.note||'عملية رئيسية')}</div><div class="muted">${esc(o.date)} · المجال: ${esc(o.cat)} · ${o.type==='in'?'له':'عليه'} ${fmt(o.amount)}</div></div><div class="bal ${n>=0?'pos':'neg'}">${fmt(n)}</div></div><div class="actions"><button class="btn small gold" data-act="add-sub">＋ اعتماد عملية فرعية</button><button class="btn small ghost" data-act="edit-op">تعديل الرئيسية</button><button class="btn small danger" data-act="del-op">حذف الرئيسية</button></div></article>`+
+            `<div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>له</th><th>عليه</th><th>البيان / التصنيف</th><th>المتبقي</th></tr></thead><tbody>`+
+            (o.subs.length?o.subs.map(s=>{run+=signed(s);return `<tr><td>${esc(s.date)}</td><td class="in-t">${s.type==='in'?fmt(s.amount):''}</td><td class="out-t">${s.type==='out'?fmt(s.amount):''}</td><td>${esc(s.note||'عملية فرعية')}<div class="muted">المجال: ${esc(s.cat)}</div><div class="actions"><button class="btn small ghost" data-act="edit-sub" data-id="${s.id}">تعديل</button><button class="btn small danger" data-act="del-sub" data-id="${s.id}">حذف</button></div></td><td>${fmt(run)}</td></tr>`}).join(''):'<tr><td colspan="5" class="empty">لا توجد عملية فرعية بعد. اضغط «＋ عملية فرعية» لاعتماد عوض داخل هذه العملية.</td></tr>')+
+            `</tbody></table></div><div class="muted" style="margin-top:8px">الفرعي يؤثر فورًا في متبقي العملية الرئيسية وفي رصيد العميل، دون احتساب مزدوج.</div>`;
+          }
+          function renderCats(){
+            let ts=catTotals(),t=totals(allOps());
+            $('app').innerHTML=`<div class="crumb">إدارة التصنيفات</div>`+summary(db.categories.length,movements().length,t.net,'تصنيف','حركة','الرصيد')+
+            `<div class="row" style="margin-bottom:10px"><button class="btn" data-act="reports">📊 تقارير إجمالي التصنيفات</button></div>`+
+            ts.map(x=>`<article class="card" data-act="cat-report" data-id="${esc(x.cat)}"><div class="row"><div><div class="name">🏷 ${esc(x.cat)}</div><div class="muted">${x.count} حركة · له ${fmt(x.lah)} · عليه ${fmt(x.alayh)}</div></div><div class="bal ${x.net>=0?'pos':'neg'}">${fmt(x.net)}</div></div><div class="actions"><button class="btn small ghost" data-act="edit-cat" data-id="${esc(x.cat)}">تعديل</button><button class="btn small danger" data-act="del-cat" data-id="${esc(x.cat)}">حذف</button></div></article>`).join('');
+          }
+          function renderReports(){
+            let ts=catTotals().filter(x=>repFilter==='الكل'||x.cat===repFilter);
+            let lah=ts.reduce((a,x)=>a+x.lah,0),alayh=ts.reduce((a,x)=>a+x.alayh,0);
+            $('app').innerHTML=`<div class="crumb">تقارير إجمالي التصنيفات</div>`+summary(lah,alayh,lah-alayh,'له','عليه','الصافي')+
+            `<div class="toolbar"><select id="repFilter" aria-label="تصفية بالمجال / التصنيف" onchange="repFilter=this.value;render()">${catOptions(repFilter,true)}</select><button class="btn gold" data-act="cats">🏷 إدارة التصنيفات</button></div>`+
+            `<div class="tablewrap"><table><thead><tr><th>التصنيف</th><th>له</th><th>عليه</th><th>الصافي</th><th>الحركات</th></tr></thead><tbody>`+
+            ts.map(x=>`<tr><td>🏷 ${esc(x.cat)}</td><td class="in-t">${fmt(x.lah)}</td><td class="out-t">${fmt(x.alayh)}</td><td>${fmt(x.net)}</td><td>${x.count}</td></tr>`).join('')+
+            `</tbody></table></div><div class="muted" style="margin-top:8px">الإجمالي يشمل كل حركة رئيسية وفرعية بحسب تصنيفها، وصافيه يطابق أثرها في الرصيد.</div>`;
+          }
+          function sheet(title,body){$('modal').innerHTML=`<div class="overlay"><div class="sheet"><button class="x" data-act="close" aria-label="إغلاق">×</button><h2>${title}</h2>${body}</div></div>`}
+          function closeSheet(){$('modal').innerHTML=''}
+          function field(label,inner){return `<label class="field"><span>${label}</span>${inner}</label>`}
+          function formButtons(saveText){return `<div class="row" style="margin-top:14px"><button class="btn gold" data-act="save-form">${saveText}</button><button class="btn ghost" data-act="close">إلغاء</button></div><div id="err" class="err"></div>`}
+          let form=null;
+          function clientForm(c){form={kind:'client',id:c?c.id:null};sheet(c?'تعديل عميل':'إضافة عميل',field('الاسم',`<input id="fName" value="${esc(c?c.name:'')}" placeholder="اسم العميل">`)+field('الهاتف',`<input id="fPhone" value="${esc(c?c.phone:'')}" placeholder="رقم الهاتف">`)+formButtons('حفظ العميل'))}
+          function catForm(name){form={kind:'cat',id:name||null};sheet(name?'تعديل تصنيف':'إضافة تصنيف',field('اسم المجال داخل العملية',`<input id="fName" value="${esc(name||'')}" placeholder="مثال: مبيعات">`)+formButtons('حفظ التصنيف'))}
+          function opForm(kind,o){
+            let main=mainOp();
+            let defType=o?o.type:(kind==='sub'&&main?(main.type==='in'?'out':'in'):'out');
+            form={kind,id:o?o.id:null,type:defType};
+            sheet(kind==='sub'?(o?'تعديل عملية فرعية':'اعتماد عملية فرعية (عوض)'):(o?'تعديل عملية رئيسية':'إضافة عملية رئيسية'),
+            `<div class="seg"><button type="button" id="segIn" class="${defType==='in'?'on':''}" data-act="seg-in">له</button><button type="button" id="segOut" class="${defType==='out'?'on':''}" data-act="seg-out">عليه</button></div>`+
+            field('المبلغ',`<input id="fAmount" type="number" inputmode="decimal" min="0" step="any" value="${o?o.amount:''}" placeholder="0">`)+
+            field('المجال داخل العملية',`<select id="fCat">${catOptions(o?o.cat:(kind==='sub'?'قبض':(main?main.cat:'عام')),false)}</select>`)+
+            field('البيان',`<input id="fNote" value="${esc(o?o.note:(kind==='sub'?'عوض فرعي':''))}" placeholder="بيان العملية">`)+
+            field('التاريخ',`<input id="fDate" type="date" value="${o?o.date:today()}">`)+formButtons(kind==='sub'?'اعتماد الفرعي':'حفظ العملية'));
+          }
+          function confirmSheet(text,act,id){form={kind:'confirm',act,id};sheet('تأكيد الحذف',`<p>${esc(text)}</p><div class="row"><button class="btn danger" data-act="confirm-del">تأكيد الحذف</button><button class="btn ghost" data-act="close">إلغاء</button></div>`)}
+          function err(m){let e=$('err');if(e)e.textContent=m}
+          function saveForm(){
+            if(form.kind==='client'){let name=$('fName').value.trim();if(!name)return err('أدخل اسم العميل');let c=db.clients.find(x=>x.id===form.id);if(c){c.name=name;c.phone=$('fPhone').value.trim()}else db.clients.push({id:uid(),name,phone:$('fPhone').value.trim(),ops:[]})}
+            else if(form.kind==='cat'){let name=$('fName').value.trim();if(!name)return err('أدخل اسم التصنيف');if(db.categories.includes(name)&&name!==form.id)return err('التصنيف موجود');if(form.id){db.categories=db.categories.map(c=>c===form.id?name:c);movements().forEach(o=>{if(o.cat===form.id)o.cat=name});if(catFilter===form.id)catFilter=name;if(repFilter===form.id)repFilter=name}else db.categories.push(name)}
+            else{let amount=parseFloat($('fAmount').value);if(!(amount>0))return err('أدخل مبلغًا أكبر من صفر');let data={amount,type:form.type,cat:$('fCat').value,note:$('fNote').value.trim(),date:$('fDate').value||today()};let c=client();if(form.kind==='op'){let o=c.ops.find(x=>x.id===form.id);if(o)Object.assign(o,data);else c.ops.push({id:uid(),...data,subs:[]})}else{let o=mainOp(),s=o.subs.find(x=>x.id===form.id);if(s)Object.assign(s,data);else o.subs.push({id:uid(),...data})}}
+            save();closeSheet();render();
+          }
+          function doDelete(){
+            let a=form.act,id=form.id;
+            if(a==='del-client'){db.clients=db.clients.filter(c=>c.id!==id);screen='home'}
+            if(a==='del-op'){let c=client();c.ops=c.ops.filter(o=>o.id!==curOp);curOp=null;screen='ops'}
+            if(a==='del-sub'){let o=mainOp();o.subs=o.subs.filter(s=>s.id!==id)}
+            if(a==='del-cat'){db.categories=db.categories.filter(c=>c!==id);movements().forEach(o=>{if(o.cat===id)o.cat='عام'});if(catFilter===id)catFilter='الكل';if(repFilter===id)repFilter='الكل'}
+            save();closeSheet();render();
+          }
+          document.addEventListener('click',e=>{
+            let el=e.target.closest('[data-act]');if(!el)return;let act=el.dataset.act,id=el.dataset.id;
+            if(act==='close')closeSheet();
+            else if(act==='cats'){screen='cats';render()}
+            else if(act==='reports'){screen='reports';render()}
+            else if(act==='cat-report'){repFilter=id;screen='reports';render()}
+            else if(act==='open-client'){curClient=id;q='';screen='ops';render()}
+            else if(act==='edit-client'){e.stopPropagation();clientForm(db.clients.find(c=>c.id===id))}
+            else if(act==='del-client')confirmSheet('حذف العميل وكل عملياته الرئيسية والفرعية؟',act,id);
+            else if(act==='open-op'){curOp=id;screen='subs';render()}
+            else if(act==='add-sub')opForm('sub');
+            else if(act==='edit-op')opForm('op',mainOp());
+            else if(act==='del-op')confirmSheet('حذف العملية الرئيسية وكل عملياتها الفرعية؟',act,id);
+            else if(act==='edit-sub')opForm('sub',mainOp().subs.find(s=>s.id===id));
+            else if(act==='del-sub')confirmSheet('حذف هذه العملية الفرعية؟ سيتغير متبقي الرئيسية والرصيد.',act,id);
+            else if(act==='edit-cat')catForm(id);
+            else if(act==='del-cat'){if(id==='عام')confirmSheet('لا يمكن حذف تصنيف «عام» لأنه الافتراضي.', 'none',id);else confirmSheet('حذف التصنيف؟ ستنتقل حركاته إلى «عام».',act,id)}
+            else if(act==='seg-in'||act==='seg-out'){form.type=act==='seg-in'?'in':'out';$('segIn').classList.toggle('on',form.type==='in');$('segOut').classList.toggle('on',form.type==='out')}
+            else if(act==='save-form')saveForm();
+            else if(act==='confirm-del'){if(form.act==='none')closeSheet();else doDelete()}
+          });
+          $('back').onclick=()=>{if(screen==='subs'){screen='ops'}else if(screen==='ops'||screen==='cats'||screen==='reports'){screen='home'}q='';render()};
+          $('add').onclick=()=>{if(screen==='home')clientForm();else if(screen==='ops')opForm('op');else if(screen==='subs')opForm('sub');else catForm()};
+          $('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='alshami-accountant-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+          $('importBtn').onclick=()=>$('importFile').click();
+          $('importFile').onchange=ev=>{let f=ev.target.files[0];if(!f)return;f.text().then(t=>{db=migrate(JSON.parse(t));save();screen='home';curClient=null;curOp=null;render()}).catch(()=>alert('ملف نسخة غير صالح'));ev.target.value=''};
+          render();
+          </script></body></html>
