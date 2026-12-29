@@ -1,0 +1,33 @@
+name: Meta patch
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  meta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import re
+          p='.github/workflows/awad-fix.yml'; s=open(p,encoding='utf-8').read()
+          s=s.replace("idx=s.rfind('__alshamiExit')", "print('IDS',re.findall(r'id=\"([^\"]+)\"',s))\n          print('FORMS',re.findall(r'<form[^>]*>',s))\n          print('FUNCS',re.findall(r'function\\s+([A-Za-z0-9_]+)',s))\n          idx=s.rfind('__alshamiExit')",1)
+          old='''i=s.find('id="txAmount"'); assert i>0, 'txAmount id not found'
+          a=s.rfind('<div class="form-group">',0,i); assert a>0'''
+          new='''cands=[m for m in re.finditer(r'id="([^"]*[Aa]mount[^"]*)"',s) if 'sub' not in m.group(1).lower()]
+          print('AMOUNT IDS',[m.group(1) for m in cands]); assert cands
+          i=cands[0].start(); a=s.rfind('<div class="form-group">',0,i)
+          if a<0: a=s.rfind('<form',0,i)
+          assert a>0'''
+          assert old in s, 'toggle block not found'
+          s=s.replace(old,new,1)
+          s=s.replace("r\"\\1'\\2'.replace(/\\bin\\b/,baseAmount>=0?'in':'out')\"", "r\"\\1'\\2'.replace('text-green',baseAmount>=0?'text-green':'text-red')\"",1)
+          open(p,'w',encoding='utf-8').write(s); print('META OK')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm .github/workflows/meta.yml
+          git add .github/workflows/awad-fix.yml .github/workflows/meta.yml
+          git commit -m "تعديل رقعة الإصلاح"
+          git push
