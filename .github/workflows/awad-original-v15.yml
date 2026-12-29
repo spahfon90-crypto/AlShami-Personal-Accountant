@@ -93,7 +93,7 @@ jobs:
         run: |
           mkdir -p www && cp index.html icon.png www/ &&           npm init -y >/dev/null && npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7 &&           npx cap init "المحاسب الشخصي" com.alshami.financial --web-dir=www &&           npx cap add android &&           python3 tools/prepare_android.py com.alshami.financial 6 1.5
           mkdir -p android/app/src/main/res/drawable-nodpi && cp icon.png android/app/src/main/res/drawable-nodpi/icon.png
-          cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon
+          export JAVA_HOME=$JAVA_HOME_17_X64 && export PATH=$JAVA_HOME/bin:$PATH && cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon
           APK=$(find app/build/outputs/apk/release -name '*.apk' | head -1);cp "$APK" ../alshami-personal-v1.5.apk;ls -lh ../alshami-personal-v1.5.apk ../awad-v15-*.png
       - uses: actions/upload-artifact@v4
         with:
