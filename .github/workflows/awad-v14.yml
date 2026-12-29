@@ -106,7 +106,7 @@ jobs:
       - name: Commit patched Awad files
         run: |
           git config user.name github-actions; git config user.email actions@github.com
-          git add index.html .github/workflows/awad-categories.yml .github/workflows/build-apk.yml tools/exit.java.txt
+          git add index.html tools/exit.java.txt
           git diff --cached --quiet || git commit -m 'Awad original design v1.4: alayh/lah fixed, back to operations then home then exit dialog'
           git push
       - name: Build APK+AAB (icon.png, fixed key)
