@@ -730,7 +730,7 @@
         </div>
 
         <div class="form-container">
-            <div class="form-group">
+            <div class="form-group" id="txTypeGroup" style="display:none"><label>نوع العملية</label><div class="split-btns"><button type="button" class="split-btn in" id="txTypeIn" onclick="setTxEditType('in')">وارد (له)</button><button type="button" class="split-btn out" id="txTypeOut" onclick="setTxEditType('out')">منصرف (عليه)</button></div></div><div class="form-group">
                 <label>المبلغ</label>
                 <input type="number" id="tx-amount" class="form-control" placeholder="0" step="any">
             </div>
@@ -914,7 +914,7 @@
         // sum of child movements. Example: 1100 - 500 - 600 = 0.
         function getTxEffectiveAmount(tx) {
             if (tx && Array.isArray(tx.subTransactions) && tx.subTransactions.length > 0) {
-                const openingBalance = Number(tx.amount) || 0;
+                const openingBalance=(tx.type==='in'?1:-1)*Math.abs(Number(tx.amount)||0);
                 return Math.abs(openingBalance + getTxSubNet(tx));
             }
             return Number(tx.amount) || 0;
@@ -922,7 +922,7 @@
 
         function getTxEffectiveType(tx) {
             if (tx && Array.isArray(tx.subTransactions) && tx.subTransactions.length > 0) {
-                const openingBalance = Number(tx.amount) || 0;
+                const openingBalance=(tx.type==='in'?1:-1)*Math.abs(Number(tx.amount)||0);
                 return (openingBalance + getTxSubNet(tx)) >= 0 ? 'in' : 'out';
             }
             return tx.type;
@@ -1028,7 +1028,7 @@
             const parentTx = acc.transactions.find(t => t.id === activeSubParentId);
             if (!parentTx) return;
 
-            const baseAmount = Number(parentTx.amount) || 0;
+            const baseAmount=(parentTx.type==='in'?1:-1)*Math.abs(Number(parentTx.amount)||0);
             const subs = Array.isArray(parentTx.subTransactions) ? parentTx.subTransactions : [];
             const inTotal = subs.filter(s => s.type === 'in').reduce((a, b) => a + (Number(b.amount) || 0), 0);
             const outTotal = subs.filter(s => s.type === 'out').reduce((a, b) => a + (Number(b.amount) || 0), 0);
@@ -1087,8 +1087,8 @@
             const openingDetails = document.createElement('div');
             openingDetails.className = 'tx-row-2';
             const openingAmount = document.createElement('span');
-            openingAmount.className = 'tx-col-amount text-green';
-            openingAmount.textContent = `+${baseAmount}`;
+            openingAmount.className = 'tx-col-amount text-green'.replace('text-green',baseAmount>=0?'text-green':'text-red');
+            openingAmount.textContent=`${baseAmount>=0?'+':'−'}${Math.abs(baseAmount)}`;
             const openingDate = document.createElement('span');
             openingDate.className = 'tx-col-date';
             openingDate.textContent = parentTx.date || '';
@@ -1239,40 +1239,7 @@
             return false;
         }
 
-        function handleBackNavigation() {
-            if (hasOpenModalOrMenu()) {
-                closeModals();
-                const dd = document.getElementById('home-dropdown');
-                if (dd) dd.classList.remove('show');
-                return true;
-            }
-
-            const screenId = getCurrentActiveScreenId();
-            if (screenId === 'lock-screen') {
-                return false;
-            }
-            if (screenId === 'tx-form-screen') {
-                closeTxForm();
-                return true;
-            }
-            if (screenId === 'sub-account-screen') {
-                closeSubAccountScreen();
-                return true;
-            }
-            if (screenId === 'transactions-screen') {
-                goHome();
-                return true;
-            }
-            if (screenId === 'categories-screen') {
-                openSettings();
-                return true;
-            }
-            if (screenId === 'settings-screen') {
-                goHome();
-                return true;
-            }
-            return false;
-        }
+        function handleBackNavigation(){const em=document.getElementById('exitModal');if(em&&em.classList.contains('active')){closeExitDialog();return true;}const openModal=document.querySelector('.modal-overlay.active');if(openModal){openModal.classList.remove('active');return true;}const menu=document.getElementById('sideMenu');if(menu&&menu.classList.contains('open')){closeMenu();return true;}if(document.getElementById('txFormScreen').classList.contains('active')||document.getElementById('subScreen').classList.contains('active')){showScreen('txListScreen');renderTransactions();return true;}if(document.getElementById('txListScreen').classList.contains('active')){showScreen('home-screen');renderHome();return true;}if(document.getElementById('home-screen').classList.contains('active')||document.getElementById('lockScreen').classList.contains('active')){showExitDialog();return true;}showScreen('home-screen');renderHome();return true;}
 
         window.addEventListener('DOMContentLoaded', function() {
             try {
@@ -1517,16 +1484,10 @@
             renderAccounts();
         }
 
-        function exitApp() {
-            persistUiState(getCurrentActiveScreenId());
-            if (appData.password) {
-                isUnlockedSession = false;
-                document.getElementById('unlock-pass-input').value = '';
-                showScreen('lock-screen', false);
-            } else {
-                alert('تم حفظ جميع البيانات بأمان.');
-            }
-        }
+        function showExitDialog(){document.getElementById('exitModal').classList.add('active');}
+function closeExitDialog(){document.getElementById('exitModal').classList.remove('active');}
+function confirmExitApp(){closeExitDialog();try{if(window.AndroidExit&&AndroidExit.exitApp){AndroidExit.exitApp();return;}}catch(e){}try{const Cap=window.Capacitor;if(Cap&&Cap.Plugins&&Cap.Plugins.App&&Cap.Plugins.App.exitApp){Cap.Plugins.App.exitApp();return;}}catch(e){}showToast('تم حفظ بياناتك');}
+function exitApp(){closeMenu();showExitDialog();}
 
         function openAccount(id) {
             currentAccountId = id;
@@ -1662,10 +1623,12 @@
             });
         }
 
-        function openTxForm(type, txToEdit = null, fromSub = false) {
+        function syncTxTypeToggle(){const g=document.getElementById('txTypeGroup');if(g)g.style.display=editingTxId?'block':'none';const bi=document.getElementById('txTypeIn'),bo=document.getElementById('txTypeOut');if(bi)bi.classList.toggle('active',currentTxType==='in');if(bo)bo.classList.toggle('active',currentTxType==='out');}
+function setTxEditType(type){currentTxType=type;syncTxTypeToggle();document.getElementById('tx-form-title').textContent=editingTxId?'تعديل العملية':(type==='in'?'إضافة وارد (له)':'إضافة منصرف (عليه)');}
+function openTxForm(type, txToEdit = null, fromSub = false) {
             currentTxType = type;
             isSubContextForm = Boolean(fromSub);
-            editingTxId = txToEdit ? txToEdit.id : null;
+            editingTxId = txToEdit ? txToEdit.id : null;syncTxTypeToggle();
 
             const title = document.getElementById('tx-form-title');
             const prefix = isSubContextForm ? ' (حساب فرعي)' : '';
@@ -2124,15 +2087,6 @@
             }
         }
     </script>
-<script>
-(function(){
-window.__alshamiBack=function(){var m=document.querySelector("[class*=modal].show,[class*=overlay].show");if(m){m.classList.remove("show");return "home";}var cur=window.getCurrentActiveScreenId?getCurrentActiveScreenId():"";if(cur&&cur!=="home-screen"&&cur!=="lock-screen"){if(window.showScreen)showScreen("home-screen");return "home";}return "exit";};
-window.__alshamiExit=function(){if(window.AndroidExit&&AndroidExit.exit)AndroidExit.exit();else if(confirm("هل تريد الخروج؟"))window.close();};
-var b=document.createElement("button");b.type="button";b.textContent="خروج";b.setAttribute("aria-label","خروج");
-b.style.cssText="position:fixed;left:14px;bottom:86px;z-index:9999;border:1px solid #b08d57;background:#fff;color:#4a3728;border-radius:999px;padding:8px 16px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.18)";
-b.onclick=function(){if(window.__alshamiBack()==="exit")window.__alshamiExit();};
-if(document.body)document.body.appendChild(b);else document.addEventListener("DOMContentLoaded",function(){document.body.appendChild(b);});
-})();
-</script>
-</body>
+
+<div class="modal-overlay" id="exitModal"><div class="modal-card"><div class="modal-title">هل تريد الخروج؟</div><p style="color:var(--text-secondary);margin:8px 0 4px">سيتم إغلاق البرنامج، وبياناتك محفوظة.</p><div class="modal-actions"><button class="btn btn-secondary" onclick="closeExitDialog()">إلغاء</button><button class="btn btn-primary" onclick="confirmExitApp()">خروج</button></div></div></div><script>function showExitDialog(){var m=document.getElementById("exitModal");m.classList.add("active");m.classList.add("show");}function closeExitDialog(){var m=document.getElementById("exitModal");m.classList.remove("active");m.classList.remove("show");}function confirmExitApp(){closeExitDialog();try{if(window.AndroidExit&&AndroidExit.exitApp){AndroidExit.exitApp();return;}}catch(e){}try{var Cap=window.Capacitor;if(Cap&&Cap.Plugins&&Cap.Plugins.App&&Cap.Plugins.App.exitApp){Cap.Plugins.App.exitApp();return;}}catch(e){}if(typeof showToast==="function")showToast("تم حفظ بياناتك");}function exitApp(){showExitDialog();}function handleBackNavigation(){var m=document.getElementById("exitModal");if(m&&(m.classList.contains("active")||m.classList.contains("show"))){closeExitDialog();return true;}var open=document.querySelector(".modal-overlay.active,.modal-overlay.show,.overlay.show");if(open){open.classList.remove("active");open.classList.remove("show");return true;}var cur=(typeof getCurrentActiveScreenId==="function")?getCurrentActiveScreenId():"";var txId=document.getElementById("transactions-screen")?"transactions-screen":(document.getElementById("account-screen")?"account-screen":"home-screen");if(cur==="tx-form-screen"||cur==="sub-account-screen"){showScreen(txId);if(typeof renderTransactions==="function")renderTransactions();return true;}if(cur===txId&&txId!=="home-screen"){showScreen("home-screen");return true;}if(cur==="home-screen"||cur==="lock-screen"){showExitDialog();return true;}showScreen("home-screen");return true;}window.__shamiHandleBack=handleBackNavigation;window.__alshamiBack=handleBackNavigation;try{history.pushState({shamiBack:true},"",location.href);window.addEventListener("popstate",function(){handleBackNavigation();history.pushState({shamiBack:true},"",location.href);});}catch(e){}document.addEventListener("click",function(e){var amt=e.target.closest?e.target.closest(".tx-col-amount"):null;var dt=e.target.closest?e.target.closest("[class*=date]"):null;if(!amt&&!dt)return;var row=(amt||dt).closest("[data-id],[data-tx-id],[onclick]");var id=row?(row.getAttribute("data-id")||row.getAttribute("data-tx-id")):null;if(!id&&row){var m=(row.getAttribute("onclick")||"").match(/([A-Za-z0-9_-]{6,})/);if(m)id=m[1];}var found=null,parent=null;try{(appData.accounts||[]).forEach(function(a){(a.transactions||[]).forEach(function(t){if(String(t.id)===String(id))found=t;(t.subTransactions||[]).forEach(function(st){if(String(st.id)===String(id)){found=st;parent=t;}});});});}catch(err){}if(!found){try{var acc=(typeof currentAccountId!=="undefined"&&appData.accounts.find(function(a){return String(a.id)===String(currentAccountId)}))||appData.accounts[0];var list=amt?document.querySelectorAll("#transactions-screen .tx-col-amount"):document.querySelectorAll("#transactions-screen [class*=date]");if(dt)list=[].filter.call(list,function(x){return x.className.indexOf("account-date")<0});if(dt)list=[].filter.call(list,function(x){return x.className.indexOf("account-date")<0});var idx=[].indexOf.call(list,amt||dt);if(acc&&idx>=0)found=acc.transactions[idx];}catch(err){}}if(!found){try{var acc=(typeof currentAccountId!=="undefined"&&appData.accounts.find(function(a){return String(a.id)===String(currentAccountId)}))||appData.accounts[0];var list=amt?document.querySelectorAll("#transactions-screen .tx-col-amount"):document.querySelectorAll("#transactions-screen [class*=date]");if(dt)list=[].filter.call(list,function(x){return x.className.indexOf("account-date")<0});var idx=[].indexOf.call(list,amt||dt);if(acc&&idx>=0)found=acc.transactions[idx];}catch(err){}}if(!found)return;e.preventDefault();e.stopPropagation();openTxForm(found.type,found,!!parent);setTimeout(function(){var f=document.getElementById(dt?"tx-date":"tx-amount");if(f){f.focus();if(f.select)f.select();if(dt&&f.showPicker)try{f.showPicker()}catch(err){}}},50);},true);</script><script>document.addEventListener("click",function(e){var amt=e.target.closest(".tx-col-amount");var dt=e.target.closest("[class*=date]");var el=amt||dt;if(!el)return;var host=el.closest("[onclick]");var oc=host?host.getAttribute("onclick"):"";var m=oc.match(/\d{6,}/);if(!m)return;var id=m[0],found=null,parent=null;appData.accounts.forEach(function(a){a.transactions.forEach(function(t){if(String(t.id)===id)found=t;(t.subTransactions||[]).forEach(function(st){if(String(st.id)===id){found=st;parent=t}})})});if(!found)return;e.preventDefault();e.stopPropagation();openTxForm(found.type,found,!!parent);(function(){var f=document.getElementById(amt?"tx-amount":"tx-date");if(f){f.focus();if(amt&&f.select)f.select();if(dt&&f.showPicker)try{f.showPicker()}catch(_){}}})()},true);function markRedButtons(){try{var acc=(typeof currentAccountId!=="undefined"&&appData.accounts.find(function(a){return String(a.id)===String(currentAccountId)}))||appData.accounts[0];document.querySelectorAll("#transactions-screen .tx-col-amount").forEach(function(el,i){var tx=acc&&acc.transactions[i];if(!tx)return;if(el.tagName==="BUTTON"){el.dataset.txId=tx.id;return}var b=document.createElement("button");b.type="button";b.className=el.className;b.textContent=el.textContent;b.dataset.txId=tx.id;b.setAttribute("aria-label","تعديل الحركة");b.style.cssText="background:none;border:none;font:inherit;color:inherit;cursor:pointer;padding:0";b.onclick=function(e){e.preventDefault();e.stopPropagation();openTxForm(tx.type,tx,false);var f=document.getElementById("tx-amount");if(f){f.focus();if(f.select)f.select()}};el.replaceWith(b)})}catch(err){}}markRedButtons();new MutationObserver(markRedButtons).observe(document.body,{childList:true,subtree:true});void(markRedButtons,500)</script></body>
 </html>
