@@ -187,7 +187,7 @@ jobs:
           (cd android && ./gradlew assembleRelease bundleRelease)
           cp android/app/build/outputs/apk/release/app-release.apk AlShami-Personal-Accountant-v1.3.apk
           cp android/app/build/outputs/bundle/release/app-release.aab AlShami-Personal-Accountant-v1.3.aab
-          git add index.html .github/workflows/build-apk.yml
+          git checkout -- .github/workflows/build-apk.yml && git add index.html
           git diff --cached --quiet || git commit -m "Awad original design with categories and sub-operations v1.3"
           git push
           gh release create v1.3 AlShami-Personal-Accountant-v1.3.apk AlShami-Personal-Accountant-v1.3.aab awad-original-sub.png icon.png awad-test-log.txt --title "المحاسب الشخصي v1.3" --notes "تطبيق عوض بتصميمه الأصلي: الضغط على العميل يدخل العمليات الرئيسية، الدخول إلى الرئيسية واعتماد فرعي يؤثر في المتبقي والرصيد، مع إدارة التصنيفات والتصفية وتقارير الإجمالي. أيقونة icon.png ومفتاح ثابت." || gh release upload v1.3 AlShami-Personal-Accountant-v1.3.apk AlShami-Personal-Accountant-v1.3.aab awad-original-sub.png icon.png awad-test-log.txt --clobber
