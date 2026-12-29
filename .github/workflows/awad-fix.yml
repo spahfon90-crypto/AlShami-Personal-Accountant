@@ -96,7 +96,7 @@ jobs:
           const submitInput=id=>{const el=d.getElementById(id);console.log('SUBMIT',id,'form',el.form&&el.form.id);if(el.form)el.form.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));else{const b=[...d.querySelectorAll('button')].filter(x=>/حفظ|إنشاء|إضافة|تأكيد/.test(x.textContent)).pop();console.log('SAVE BTN',b&&b.textContent);b.click();}};
           const bal=()=>ev("typeof getAccountBalance==='function'?getAccountBalance(appData.accounts[0]):(getTxEffectiveType(appData.accounts[0].transactions[0])==='in'?1:-1)*getTxEffectiveAmount(appData.accounts[0].transactions[0])");
           setTimeout(()=>{try{
-            console.log('FUNCS',ev("Object.getOwnPropertyNames(window).filter(k=>/account|tx|sub|screen|render|open|save/i.test(k)).join(',')"));console.log('BUTTONS',[...d.querySelectorAll('button')].map(b=>(b.id||'')+':'+b.textContent.trim().slice(0,16)).join(' | '));console.log('VARS',ev("['appData','accounts','state','currentAccountId','editingTxId'].map(k=>k+':'+typeof eval(k)).join(',')"));
+            console.log('FUNCS',ev("Object.getOwnPropertyNames(window).filter(k=>/account|tx|sub|screen|render|open|save/i.test(k)).join(',')"));console.log('BUTTONS',[...d.querySelectorAll('button')].map(b=>(b.id||'')+':'+b.textContent.trim().slice(0,16)).join(' | '));console.log('VARS',ev("['appData','accounts','state','currentAccountId','editingTxId'].map(k=>{try{return k+':'+typeof eval(k)}catch(e){return k+':undef'}}).join(',')"));
             console.log('INPUTS',[...d.querySelectorAll('input')].map(f=>f.id).join(','));
             ev('openAccountForm()');d.getElementById('new-account-name').value='عوض';submitInput('new-account-name');
             const accId=ev('appData.accounts[0].id');ev(`openAccount('${accId}')`);
