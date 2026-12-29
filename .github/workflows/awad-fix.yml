@@ -105,7 +105,7 @@ jobs:
             const txId=ev('appData.accounts[0].transactions[0].id');assert(bal()===-1000,'out عليه -1000 got '+bal());
             console.log('TXROW CLICK');const row=[...d.querySelectorAll('*')].find(e=>e.children.length===0&&e.textContent.includes('عملية اختبار'));if(row)(row.closest('[onclick],button,a,div')||row).click();console.log('CUR2',ev('getCurrentActiveScreenId()'));const inBtn=[...d.querySelectorAll('button')].find(b=>b.textContent.trim().startsWith('وارد'));if(inBtn)inBtn.click();console.log('CUR3',ev('getCurrentActiveScreenId()'));d.getElementById('tx-amount').value='100';d.getElementById('tx-desc').value='فرعي وارد';submitInput('tx-amount');
             assert(ev('getTxEffectiveType(appData.accounts[0].transactions[0])')==='out','sub stays عليه not له');
-            assert(ev('getTxEffectiveAmount(appData.accounts[0].transactions[0])')===900,'effective 900');
+            assert(ev('getTxEffectiveAmount(appData.accounts[0].transactions[0])')===900,'effective 900 got '+ev('getTxEffectiveAmount(appData.accounts[0].transactions[0])')+' tx '+ev('JSON.stringify(appData.accounts[0].transactions[0])'));
             assert(bal()===-900,'balance -900 عليه got '+bal());
             ev("openTxForm('out',appData.accounts[0].transactions[0])");assert(d.getElementById('txTypeGroup').style.display!=='none','toggle visible edit');
             d.getElementById('txTypeIn').click();assert(ev('currentTxType')==='in','toggled وارد');submitInput('tx-amount');
