@@ -1,0 +1,243 @@
+name: Awad sub-operations and categories
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+jobs:
+  fix-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch app preserving original design
+        run: |
+          python3 - <<'PY'
+          import re, pathlib
+          js = r'''
+          const KEY='alshami-accountant-v1';
+          const DEFAULT_CATS=['عام','بيع','شراء','قبض','دفع','مصروف','أخرى'];
+          let screen='home',curClient=null,curOp=null,q='',catFilter='الكل',repFilter='الكل';
+          const $=id=>document.getElementById(id);
+          const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+          const today=()=>new Date().toISOString().slice(0,10);
+          const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+          const fmt=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
+          const signed=o=>(o.type==='in'?1:-1)*(+o.amount||0);
+          const subSum=o=>(o.subs||[]).reduce((a,s)=>a+signed(s),0);
+          const netOp=o=>signed(o)+subSum(o);
+          function normSub(s){return{id:s.id||uid(),date:s.date||today(),amount:+s.amount||0,type:s.type==='in'?'in':'out',note:s.note||'',cat:s.cat||s.category||'عام'}}
+          function normOp(o,prefix){return{id:o.id||uid(),date:o.date||today(),amount:+o.amount||0,type:o.type==='in'?'in':'out',note:(prefix?prefix+' - ':'')+(o.note||''),cat:o.cat||o.category||'عام',subs:(o.subs||[]).map(normSub)}}
+          function migrate(d){
+            let clients=[],cats=(d&&d.categories&&d.categories.length)?[...d.categories]:[...DEFAULT_CATS];
+            if(d&&d.clients)clients=d.clients.map(c=>({id:c.id||uid(),name:c.name||'',phone:c.phone||'',ops:(c.ops||[]).map(o=>normOp(o))}));
+            else if(d&&d.mains)clients=d.mains.map(c=>({id:c.id||uid(),name:c.name||'',phone:c.phone||'',ops:(c.subs||[]).flatMap(s=>(s.ops||[]).map(o=>normOp(o,s.name)))}));
+            clients.forEach(c=>c.ops.forEach(o=>{[o,...o.subs].forEach(m=>{if(m.cat&&!cats.includes(m.cat))cats.push(m.cat)})}));
+            if(!cats.includes('عام'))cats.unshift('عام');
+            return{clients,categories:cats};
+          }
+          let db;
+          try{db=migrate(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){db=migrate(null)}
+          function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+          save();
+          const client=()=>db.clients.find(c=>c.id===curClient);
+          const mainOp=()=>client()&&client().ops.find(o=>o.id===curOp);
+          function totals(ops){let lah=0,alayh=0;ops.forEach(o=>{let n=netOp(o);if(n>0)lah+=n;else alayh+=-n});return{lah,alayh,net:lah-alayh}}
+          function allOps(){return db.clients.flatMap(c=>c.ops)}
+          function movements(){return allOps().flatMap(o=>[o,...o.subs])}
+          function catTotals(){let m={};db.categories.forEach(c=>m[c]={cat:c,lah:0,alayh:0,net:0,count:0});movements().forEach(o=>{let t=m[o.cat]||(m[o.cat]={cat:o.cat,lah:0,alayh:0,net:0,count:0});if(o.type==='in')t.lah+=+o.amount;else t.alayh+=+o.amount;t.net+=signed(o);t.count++});return Object.values(m)}
+          function summary(a,b,c,la,lb,lc){return `<section class="summary"><div class="nums"><div class="num in"><span>${la}</span><b>${fmt(a)}</b></div><div class="num out"><span>${lb}</span><b>${fmt(b)}</b></div><div class="num net"><span>${lc}</span><b>${fmt(c)}</b></div></div></section>`}
+          function catOptions(sel,all){return (all?['الكل']:[]).concat(db.categories).map(c=>`<option value="${esc(c)}" ${c===sel?'selected':''}>${esc(c)}</option>`).join('')}
+          function toolbar(){return `<div class="toolbar"><input id="search" class="search" placeholder="بحث..." value="${esc(q)}" oninput="q=this.value;renderKeep()"><select id="catFilter" aria-label="تصفية بالمجال / التصنيف" onchange="catFilter=this.value;render()">${catOptions(catFilter,true)}</select></div>`}
+          function matchCatOp(o){return catFilter==='الكل'||o.cat===catFilter||o.subs.some(s=>s.cat===catFilter)}
+          function matchQ(s){return !q||String(s).toLowerCase().includes(q.toLowerCase())}
+          function renderKeep(){render();let s=$('search');if(s){s.focus();s.setSelectionRange(s.value.length,s.value.length)}}
+          function header(){
+            $('back').style.visibility=screen==='home'?'hidden':'visible';
+            $('add').textContent=screen==='home'?'＋ عميل':screen==='ops'?'＋ عملية رئيسية':screen==='subs'?'＋ عملية فرعية':screen==='cats'?'＋ تصنيف':'＋ تصنيف';
+          }
+          function render(){header();({home:renderHome,ops:renderOps,subs:renderSubs,cats:renderCats,reports:renderReports}[screen])()}
+          function renderHome(){
+            let t=totals(allOps());
+            let list=db.clients.filter(c=>matchQ(c.name+' '+c.phone)&&(catFilter==='الكل'||c.ops.some(matchCatOp)));
+            $('app').innerHTML=summary(t.lah,t.alayh,t.net,'له','عليه','الرصيد')+
+            `<div class="row" style="margin-bottom:10px"><button class="btn gold" data-act="cats">🏷 التصنيفات</button><button class="btn" data-act="reports">📊 تقارير التصنيفات</button></div>`+toolbar()+
+            (list.length?list.map(c=>{let ct=totals(c.ops);return `<article class="card" data-act="open-client" data-id="${c.id}"><div class="row"><div><div class="name">${esc(c.name)}</div><div class="muted">${esc(c.phone||'بدون هاتف')} · ${c.ops.length} عملية رئيسية</div></div><div class="bal ${ct.net>=0?'pos':'neg'}">${fmt(ct.net)}</div></div><div class="nums" style="margin-top:10px"><div class="num in"><span>له</span><b>${fmt(ct.lah)}</b></div><div class="num out"><span>عليه</span><b>${fmt(ct.alayh)}</b></div><div class="num net"><span>الرصيد</span><b>${fmt(ct.net)}</b></div></div><div class="actions"><button class="btn small ghost" data-act="edit-client" data-id="${c.id}">تعديل</button><button class="btn small danger" data-act="del-client" data-id="${c.id}">حذف</button></div></article>`}).join(''):'<div class="empty">لا يوجد عملاء بعد. اضغط «＋ عميل» للإضافة.</div>');
+          }
+          function renderOps(){
+            let c=client();if(!c){screen='home';return render()}
+            let t=totals(c.ops),run=0;
+            let rows=c.ops.map(o=>{run+=netOp(o);return{o,run}}).filter(x=>matchCatOp(x.o)&&matchQ(x.o.note+' '+x.o.cat+' '+x.o.date+' '+x.o.amount));
+            $('app').innerHTML=`<div class="crumb">العملاء ← ${esc(c.name)} ← العمليات الرئيسية</div>`+summary(t.lah,t.alayh,t.net,'له','عليه','رصيد العميل')+toolbar()+
+            `<div class="muted" style="margin:0 2px 8px">اضغط العملية الرئيسية للدخول إليها واعتماد عملية فرعية (عوض) داخلها. المبلغ الظاهر هو المتبقي بعد الفرعي.</div>`+
+            `<div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>له</th><th>عليه</th><th>البيان / التصنيف</th><th>الرصيد</th></tr></thead><tbody>`+
+            (rows.length?rows.map(({o,run})=>{let n=netOp(o);return `<tr data-act="open-op" data-id="${o.id}" style="cursor:pointer"><td>${esc(o.date)}</td><td class="in-t">${n>0?fmt(n):''}</td><td class="out-t">${n<0?fmt(-n):''}</td><td>${esc(o.note||'عملية رئيسية')}<div class="muted">🏷 ${esc(o.cat)} · الأصلي ${fmt(o.amount)} ${o.type==='in'?'له':'عليه'}${o.subs.length?' · فرعي '+fmt(Math.abs(subSum(o)))+' ('+o.subs.length+')':''} · اضغط للدخول</div></td><td>${fmt(run)}</td></tr>`}).join(''):'<tr><td colspan="5" class="empty">لا توجد عمليات رئيسية مطابقة</td></tr>')+
+            `</tbody></table></div>`;
+          }
+          function renderSubs(){
+            let c=client(),o=mainOp();if(!c||!o){screen='ops';return render()}
+            let n=netOp(o),run=signed(o);
+            $('app').innerHTML=`<div class="crumb">${esc(c.name)} ← العمليات الرئيسية ← عملية رئيسية ← الفرعية</div>`+
+            summary(Math.abs(signed(o)),Math.abs(subSum(o)),n,o.type==='in'?'الأصلي له':'الأصلي عليه','مجموع الفرعي','المتبقي / الرصيد')+
+            `<article class="card"><div class="row"><div><div class="name">${esc(o.note||'عملية رئيسية')}</div><div class="muted">${esc(o.date)} · 🏷 ${esc(o.cat)} · ${o.type==='in'?'له':'عليه'} ${fmt(o.amount)}</div></div><div class="bal ${n>=0?'pos':'neg'}">${fmt(n)}</div></div><div class="actions"><button class="btn small gold" data-act="add-sub">＋ اعتماد عملية فرعية</button><button class="btn small ghost" data-act="edit-op">تعديل الرئيسية</button><button class="btn small danger" data-act="del-op">حذف الرئيسية</button></div></article>`+
+            `<div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>له</th><th>عليه</th><th>البيان / التصنيف</th><th>المتبقي</th></tr></thead><tbody>`+
+            (o.subs.length?o.subs.map(s=>{run+=signed(s);return `<tr><td>${esc(s.date)}</td><td class="in-t">${s.type==='in'?fmt(s.amount):''}</td><td class="out-t">${s.type==='out'?fmt(s.amount):''}</td><td>${esc(s.note||'عملية فرعية')}<div class="muted">🏷 ${esc(s.cat)}</div><div class="actions"><button class="btn small ghost" data-act="edit-sub" data-id="${s.id}">تعديل</button><button class="btn small danger" data-act="del-sub" data-id="${s.id}">حذف</button></div></td><td>${fmt(run)}</td></tr>`}).join(''):'<tr><td colspan="5" class="empty">لا توجد عملية فرعية بعد. اضغط «＋ عملية فرعية» لاعتماد عوض داخل هذه العملية.</td></tr>')+
+            `</tbody></table></div><div class="muted" style="margin-top:8px">الفرعي يؤثر فورًا في متبقي العملية الرئيسية وفي رصيد العميل، دون احتساب مزدوج.</div>`;
+          }
+          function renderCats(){
+            let ts=catTotals(),t=totals(allOps());
+            $('app').innerHTML=`<div class="crumb">إدارة التصنيفات</div>`+summary(db.categories.length,movements().length,t.net,'تصنيف','حركة','الرصيد')+
+            `<div class="row" style="margin-bottom:10px"><button class="btn" data-act="reports">📊 تقارير إجمالي التصنيفات</button></div>`+
+            ts.map(x=>`<article class="card" data-act="cat-report" data-id="${esc(x.cat)}"><div class="row"><div><div class="name">🏷 ${esc(x.cat)}</div><div class="muted">${x.count} حركة · له ${fmt(x.lah)} · عليه ${fmt(x.alayh)}</div></div><div class="bal ${x.net>=0?'pos':'neg'}">${fmt(x.net)}</div></div><div class="actions"><button class="btn small ghost" data-act="edit-cat" data-id="${esc(x.cat)}">تعديل</button><button class="btn small danger" data-act="del-cat" data-id="${esc(x.cat)}">حذف</button></div></article>`).join('');
+          }
+          function renderReports(){
+            let ts=catTotals().filter(x=>repFilter==='الكل'||x.cat===repFilter);
+            let lah=ts.reduce((a,x)=>a+x.lah,0),alayh=ts.reduce((a,x)=>a+x.alayh,0);
+            $('app').innerHTML=`<div class="crumb">تقارير إجمالي التصنيفات</div>`+summary(lah,alayh,lah-alayh,'له','عليه','الصافي')+
+            `<div class="toolbar"><select id="repFilter" aria-label="تصفية بالمجال / التصنيف" onchange="repFilter=this.value;render()">${catOptions(repFilter,true)}</select><button class="btn gold" data-act="cats">🏷 إدارة التصنيفات</button></div>`+
+            `<div class="tablewrap"><table><thead><tr><th>التصنيف</th><th>له</th><th>عليه</th><th>الصافي</th><th>الحركات</th></tr></thead><tbody>`+
+            ts.map(x=>`<tr><td>🏷 ${esc(x.cat)}</td><td class="in-t">${fmt(x.lah)}</td><td class="out-t">${fmt(x.alayh)}</td><td>${fmt(x.net)}</td><td>${x.count}</td></tr>`).join('')+
+            `</tbody></table></div><div class="muted" style="margin-top:8px">الإجمالي يشمل كل حركة رئيسية وفرعية بحسب تصنيفها، وصافيه يطابق أثرها في الرصيد.</div>`;
+          }
+          function sheet(title,body){$('modal').innerHTML=`<div class="overlay"><div class="sheet"><button class="x" data-act="close" aria-label="إغلاق">×</button><h2>${title}</h2>${body}</div></div>`}
+          function closeSheet(){$('modal').innerHTML=''}
+          function field(label,inner){return `<label class="field"><span>${label}</span>${inner}</label>`}
+          function formButtons(saveText){return `<div class="row" style="margin-top:14px"><button class="btn gold" data-act="save-form">${saveText}</button><button class="btn ghost" data-act="close">إلغاء</button></div><div id="err" class="err"></div>`}
+          let form=null;
+          function clientForm(c){form={kind:'client',id:c?c.id:null};sheet(c?'تعديل عميل':'إضافة عميل',field('الاسم',`<input id="fName" value="${esc(c?c.name:'')}" placeholder="اسم العميل">`)+field('الهاتف',`<input id="fPhone" value="${esc(c?c.phone:'')}" placeholder="رقم الهاتف">`)+formButtons('حفظ العميل'))}
+          function catForm(name){form={kind:'cat',id:name||null};sheet(name?'تعديل تصنيف':'إضافة تصنيف',field('اسم التصنيف / المجال',`<input id="fName" value="${esc(name||'')}" placeholder="مثال: مبيعات">`)+formButtons('حفظ التصنيف'))}
+          function opForm(kind,o){
+            let main=mainOp();
+            let defType=o?o.type:(kind==='sub'&&main?(main.type==='in'?'out':'in'):'out');
+            form={kind,id:o?o.id:null,type:defType};
+            sheet(kind==='sub'?(o?'تعديل عملية فرعية':'اعتماد عملية فرعية (عوض)'):(o?'تعديل عملية رئيسية':'إضافة عملية رئيسية'),
+            `<div class="seg"><button type="button" id="segIn" class="${defType==='in'?'on':''}" data-act="seg-in">له</button><button type="button" id="segOut" class="${defType==='out'?'on':''}" data-act="seg-out">عليه</button></div>`+
+            field('المبلغ',`<input id="fAmount" type="number" inputmode="decimal" min="0" step="any" value="${o?o.amount:''}" placeholder="0">`)+
+            field('التصنيف / المجال',`<select id="fCat">${catOptions(o?o.cat:(kind==='sub'?'قبض':(main?main.cat:'عام')),false)}</select>`)+
+            field('البيان',`<input id="fNote" value="${esc(o?o.note:(kind==='sub'?'عوض فرعي':''))}" placeholder="بيان العملية">`)+
+            field('التاريخ',`<input id="fDate" type="date" value="${o?o.date:today()}">`)+formButtons(kind==='sub'?'اعتماد الفرعي':'حفظ العملية'));
+          }
+          function confirmSheet(text,act,id){form={kind:'confirm',act,id};sheet('تأكيد الحذف',`<p>${esc(text)}</p><div class="row"><button class="btn danger" data-act="confirm-del">تأكيد الحذف</button><button class="btn ghost" data-act="close">إلغاء</button></div>`)}
+          function err(m){let e=$('err');if(e)e.textContent=m}
+          function saveForm(){
+            if(form.kind==='client'){let name=$('fName').value.trim();if(!name)return err('أدخل اسم العميل');let c=db.clients.find(x=>x.id===form.id);if(c){c.name=name;c.phone=$('fPhone').value.trim()}else db.clients.push({id:uid(),name,phone:$('fPhone').value.trim(),ops:[]})}
+            else if(form.kind==='cat'){let name=$('fName').value.trim();if(!name)return err('أدخل اسم التصنيف');if(db.categories.includes(name)&&name!==form.id)return err('التصنيف موجود');if(form.id){db.categories=db.categories.map(c=>c===form.id?name:c);movements().forEach(o=>{if(o.cat===form.id)o.cat=name});if(catFilter===form.id)catFilter=name;if(repFilter===form.id)repFilter=name}else db.categories.push(name)}
+            else{let amount=parseFloat($('fAmount').value);if(!(amount>0))return err('أدخل مبلغًا أكبر من صفر');let data={amount,type:form.type,cat:$('fCat').value,note:$('fNote').value.trim(),date:$('fDate').value||today()};let c=client();if(form.kind==='op'){let o=c.ops.find(x=>x.id===form.id);if(o)Object.assign(o,data);else c.ops.push({id:uid(),...data,subs:[]})}else{let o=mainOp(),s=o.subs.find(x=>x.id===form.id);if(s)Object.assign(s,data);else o.subs.push({id:uid(),...data})}}
+            save();closeSheet();render();
+          }
+          function doDelete(){
+            let a=form.act,id=form.id;
+            if(a==='del-client'){db.clients=db.clients.filter(c=>c.id!==id);screen='home'}
+            if(a==='del-op'){let c=client();c.ops=c.ops.filter(o=>o.id!==curOp);curOp=null;screen='ops'}
+            if(a==='del-sub'){let o=mainOp();o.subs=o.subs.filter(s=>s.id!==id)}
+            if(a==='del-cat'){db.categories=db.categories.filter(c=>c!==id);movements().forEach(o=>{if(o.cat===id)o.cat='عام'});if(catFilter===id)catFilter='الكل';if(repFilter===id)repFilter='الكل'}
+            save();closeSheet();render();
+          }
+          document.addEventListener('click',e=>{
+            let el=e.target.closest('[data-act]');if(!el)return;let act=el.dataset.act,id=el.dataset.id;
+            if(act==='close')closeSheet();
+            else if(act==='cats'){screen='cats';render()}
+            else if(act==='reports'){screen='reports';render()}
+            else if(act==='cat-report'){repFilter=id;screen='reports';render()}
+            else if(act==='open-client'){curClient=id;q='';screen='ops';render()}
+            else if(act==='edit-client'){e.stopPropagation();clientForm(db.clients.find(c=>c.id===id))}
+            else if(act==='del-client')confirmSheet('حذف العميل وكل عملياته الرئيسية والفرعية؟',act,id);
+            else if(act==='open-op'){curOp=id;screen='subs';render()}
+            else if(act==='add-sub')opForm('sub');
+            else if(act==='edit-op')opForm('op',mainOp());
+            else if(act==='del-op')confirmSheet('حذف العملية الرئيسية وكل عملياتها الفرعية؟',act,id);
+            else if(act==='edit-sub')opForm('sub',mainOp().subs.find(s=>s.id===id));
+            else if(act==='del-sub')confirmSheet('حذف هذه العملية الفرعية؟ سيتغير متبقي الرئيسية والرصيد.',act,id);
+            else if(act==='edit-cat')catForm(id);
+            else if(act==='del-cat'){if(id==='عام')confirmSheet('لا يمكن حذف تصنيف «عام» لأنه الافتراضي.', 'none',id);else confirmSheet('حذف التصنيف؟ ستنتقل حركاته إلى «عام».',act,id)}
+            else if(act==='seg-in'||act==='seg-out'){form.type=act==='seg-in'?'in':'out';$('segIn').classList.toggle('on',form.type==='in');$('segOut').classList.toggle('on',form.type==='out')}
+            else if(act==='save-form')saveForm();
+            else if(act==='confirm-del'){if(form.act==='none')closeSheet();else doDelete()}
+          });
+          $('back').onclick=()=>{if(screen==='subs'){screen='ops'}else if(screen==='ops'||screen==='cats'||screen==='reports'){screen='home'}q='';render()};
+          $('add').onclick=()=>{if(screen==='home')clientForm();else if(screen==='ops')opForm('op');else if(screen==='subs')opForm('sub');else catForm()};
+          $('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='alshami-accountant-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+          $('importBtn').onclick=()=>$('importFile').click();
+          $('importFile').onchange=ev=>{let f=ev.target.files[0];if(!f)return;f.text().then(t=>{db=migrate(JSON.parse(t));save();screen='home';curClient=null;curOp=null;render()}).catch(()=>alert('ملف نسخة غير صالح'));ev.target.value=''};
+          render();
+          '''
+          p=pathlib.Path('index.html');s=p.read_text(encoding='utf-8')
+          s2=re.sub(r'<script>.*</script>', '<script>'+js+'</script>', s, flags=re.S)
+          assert s2!=s and 'اعتماد عملية فرعية' in s2 and 'تقارير إجمالي التصنيفات' in s2
+          p.write_text(s2,encoding='utf-8')
+          q=pathlib.Path('tools/prepare_android.py');t=q.read_text(encoding='utf-8')
+          t=t.replace('versionCode 3','versionCode 4').replace('"1.2"','"1.3"').replace("'1.2'","'1.3'")
+          q.write_text(t,encoding='utf-8')
+          print('patched',len(s2))
+          PY
+      - name: Install Playwright
+        run: |
+          pip install -q playwright
+          python -m playwright install --with-deps chromium
+      - name: Test every button and screenshot
+        run: |
+          python3 - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import pathlib, json
+          log=[]
+          def ok(m): log.append('PASS '+m); print('PASS',m)
+          with sync_playwright() as pw:
+              b=pw.chromium.launch(); pg=b.new_page(viewport={'width':412,'height':915},device_scale_factor=2)
+              errors=[]; pg.on('pageerror',lambda e:errors.append(str(e)))
+              pg.goto(pathlib.Path('index.html').resolve().as_uri())
+              pg.evaluate("localStorage.clear();location.reload()")
+              pg.wait_for_selector('#app .summary')
+              pg.click('#add'); pg.fill('#fName','عميل اختبار'); pg.fill('#fPhone','0500'); pg.click('[data-act=save-form]')
+              assert 'عميل اختبار' in pg.inner_text('#app'); ok('add client')
+              pg.click('[data-act=edit-client]'); pg.fill('#fPhone','0555'); pg.click('[data-act=save-form]'); assert '0555' in pg.inner_text('#app'); ok('edit client')
+              pg.fill('#search','عميل'); assert 'عميل اختبار' in pg.inner_text('#app'); pg.fill('#search',''); ok('search')
+              pg.click('[data-act=cats]'); pg.click('#add'); pg.fill('#fName','تصنيف اختبار'); pg.click('[data-act=save-form]'); assert 'تصنيف اختبار' in pg.inner_text('#app'); ok('add category')
+              pg.locator('[data-act=edit-cat][data-id="تصنيف اختبار"]').click(); pg.fill('#fName','مبيعات اختبار'); pg.click('[data-act=save-form]'); assert 'مبيعات اختبار' in pg.inner_text('#app'); ok('edit category')
+              pg.click('#back')
+              pg.click('[data-act=open-client]'); assert 'عملية رئيسية' in pg.inner_text('#add'); ok('client opens main operations directly')
+              pg.click('#add'); pg.click('[data-act=seg-out]'); pg.fill('#fAmount','1000'); pg.select_option('#fCat','مبيعات اختبار'); pg.fill('#fNote','بضاعة رئيسية'); pg.click('[data-act=save-form]')
+              assert '1,000' in pg.inner_text('#app'); ok('add main operation with category')
+              pg.click('[data-act=open-op]'); assert 'اعتماد عملية فرعية' in pg.inner_text('#app'); ok('main operation opens sub screen')
+              pg.click('[data-act=add-sub]'); assert pg.get_attribute('#segIn','class')=='on'; pg.fill('#fAmount','300'); pg.select_option('#fCat','قبض'); pg.fill('#fNote','دفع جزئي'); pg.click('[data-act=save-form]')
+              assert '700' in pg.inner_text('#app'); ok('sub affects remaining 1000-300=700')
+              pg.screenshot(path='awad-sub-operations.png',full_page=True)
+              pg.click('[data-act=edit-sub]'); pg.fill('#fAmount','400'); pg.click('[data-act=save-form]'); assert '600' in pg.inner_text('#app'); ok('edit sub')
+              pg.click('[data-act=del-sub]'); pg.click('[data-act=confirm-del]'); assert '1,000' in pg.inner_text('#app'); ok('delete sub restores remaining')
+              pg.click('#add'); pg.click('[data-act=seg-in]'); pg.fill('#fAmount','300'); pg.select_option('#fCat','قبض'); pg.fill('#fNote','دفع جزئي'); pg.click('[data-act=save-form]'); assert '700' in pg.inner_text('#app'); ok('re-add sub via header')
+              pg.click('[data-act=edit-op]'); pg.fill('#fNote','بضاعة رئيسية معدلة'); pg.click('[data-act=save-form]'); assert 'معدلة' in pg.inner_text('#app'); ok('edit main keeps subs')
+              pg.click('#back'); assert '700' in pg.inner_text('#app'); ok('back to main ops shows remaining')
+              pg.select_option('#catFilter','قبض'); assert 'بضاعة' in pg.inner_text('#app')
+              pg.select_option('#catFilter','شراء'); assert 'لا توجد عمليات' in pg.inner_text('#app')
+              pg.select_option('#catFilter','الكل'); ok('filter by category field')
+              pg.click('#back'); assert '700' in pg.inner_text('#app'); ok('client balance affected by sub')
+              pg.click('[data-act=reports]'); txt=pg.inner_text('#app'); assert 'مبيعات اختبار' in txt and 'قبض' in txt and '700' in txt; ok('category totals report')
+              pg.screenshot(path='categories-report.png',full_page=True)
+              pg.select_option('#repFilter','قبض'); assert 'مبيعات اختبار' not in pg.inner_text('#app'); pg.select_option('#repFilter','الكل'); ok('report filter')
+              pg.click('[data-act=cats]'); pg.locator('[data-act=del-cat][data-id="مبيعات اختبار"]').click(); pg.click('[data-act=confirm-del]'); assert 'مبيعات اختبار' not in pg.inner_text('#app'); ok('delete category reassigns to general')
+              pg.click('#back')
+              with pg.expect_download() as d: pg.click('#export')
+              d.value.save_as('backup-test.json'); ok('export backup')
+              pg.set_input_files('#importFile','backup-test.json'); pg.wait_for_timeout(500); assert 'عميل اختبار' in pg.inner_text('#app'); ok('import backup')
+              pg.click('#add'); pg.click('[data-act=close]'); ok('cancel/close modal')
+              pg.click('[data-act=del-client]'); pg.click('[data-act=confirm-del]'); assert 'لا يوجد عملاء' in pg.inner_text('#app'); ok('delete client')
+              assert not errors, errors; ok('no page errors')
+              b.close()
+          pathlib.Path('test-log.txt').write_text('\n'.join(log),encoding='utf-8')
+          print('\n'.join(log))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: awad-categories-test
+          path: |
+            awad-sub-operations.png
+            categories-report.png
+            test-log.txt
+      - name: Commit and trigger APK build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add index.html tools/prepare_android.py
+          git diff --cached --quiet || git commit -m "Awad sub-operations inside main operation plus categories v1.3"
+          git push
+          gh workflow run build-apk.yml --ref main
