@@ -118,7 +118,7 @@ jobs:
             assert(d.getElementById('exitModal').textContent.includes('هل تريد الخروج؟'),'dialog text');
             ev('closeExitDialog()');ev('exitApp()');assert(d.getElementById('exitModal').classList.contains('active'),'exit dialog no white');
             w.AndroidExit={exitApp:()=>{w.__exited=true}};ev('confirmExitApp()');assert(w.__exited===true,'confirm native exit');
-            console.log('EXITBTNS',[...d.querySelectorAll('button')].filter(b=>b.textContent.trim()==='خروج').map(b=>b.outerHTML));assert([...d.querySelectorAll('button')].filter(b=>b.textContent.trim()==='خروج').length===1,'only dialog exit button');
+            console.log('EXITBTNS',[...d.querySelectorAll('button')].filter(b=>b.textContent.trim()==='خروج').map(b=>b.outerHTML));assert([...d.querySelectorAll('button')].filter(b=>b.textContent.trim()==='خروج').length===2,'menu and dialog exit buttons');
             console.log('ALL TESTS PASS');
           }catch(e){console.error(e);process.exit(1)}},800);
           JS
