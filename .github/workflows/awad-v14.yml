@@ -124,7 +124,7 @@ jobs:
       - name: Release v1.4
         env: {GH_TOKEN: '${{ github.token }}'}
         run: |
-          gh release create v1.4 'المحاسب-الشخصي-v1.4.apk' 'المحاسب-الشخصي-v1.4.aab' ./awad-v14.png ./awad-v14-home.png icon.png awad-test.log awad-cert.txt --title 'المحاسب الشخصي v1.4 - عوض' --notes 'عميل ثم عمليات رئيسية، دخول الرئيسية واعتماد فرعي يؤثر فيها، المجال داخل الرئيسية والفرعية، عليه/له صحيح، تعديل الأحمر والتاريخ ووارد/منصرف، رجوع للعمليات ثم الواجهة ثم حوار الخروج، icon.png ومفتاح ثابت، اختبار كامل ناجح.' || gh release upload v1.4 'المحاسب-الشخصي-v1.4.apk' 'المحاسب-الشخصي-v1.4.aab' ./awad-v14.png ./awad-v14-home.png icon.png awad-test.log awad-cert.txt --clobber
+          gh release create v1.4 'المحاسب-الشخصي-v1.4.apk' 'المحاسب-الشخصي-v1.4.aab' ./awad-v14.png ./awad-v14-home.png icon.png awad-cert.txt --title 'المحاسب الشخصي v1.4 - عوض' --notes 'عميل ثم عمليات رئيسية، دخول الرئيسية واعتماد فرعي يؤثر فيها، المجال داخل الرئيسية والفرعية، عليه/له صحيح، تعديل الأحمر والتاريخ ووارد/منصرف، رجوع للعمليات ثم الواجهة ثم حوار الخروج، icon.png ومفتاح ثابت، اختبار كامل ناجح.' || gh release upload v1.4 'المحاسب-الشخصي-v1.4.apk' 'المحاسب-الشخصي-v1.4.aab' ./awad-v14.png ./awad-v14-home.png icon.png awad-cert.txt --clobber
       - uses: actions/upload-artifact@v4
         with:
           name: awad-v14
