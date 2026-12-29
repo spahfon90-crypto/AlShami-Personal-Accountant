@@ -113,7 +113,7 @@ jobs:
         run: |
           npm init -y >/dev/null; npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/app@6
           mkdir -p www; cp index.html icon.png www/; npx cap init 'المحاسب الشخصي' com.alshami.personal --web-dir=www; npx cap add android
-          python3 tools/prepare_android.py 'com.alshami.personal' 'المحاسب الشخصي' alshami-personal 5 1.4
+          python3 tools/prepare_android.py alshami-personal 5 1.4
           cd android && ./gradlew assembleRelease bundleRelease --no-daemon -q && cd ..
           cp android/app/build/outputs/apk/release/app-release.apk 'المحاسب-الشخصي-v1.4.apk'
           cp android/app/build/outputs/bundle/release/app-release.aab 'المحاسب-الشخصي-v1.4.aab'
