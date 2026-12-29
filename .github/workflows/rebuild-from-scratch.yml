@@ -112,7 +112,7 @@ jobs:
           {"appId":"com.alshami.personalaccountant","appName":"المحاسب الشخصي","webDir":"www"}
           JSON
           npx cap add android
-          python3 tools/prepare_android.py --project android --keystore signing/alshami-release.jks --store-password alshami123 --alias alshami-personal --key-password alshami123 --version-code 3 --version-name 2.0.0
+          npx cap sync android && python3 tools/prepare_android.py alshami-personal 3 2.0.0
           npx cap sync android
           cd android && ./gradlew assembleRelease bundleRelease --stacktrace
           cd ..
