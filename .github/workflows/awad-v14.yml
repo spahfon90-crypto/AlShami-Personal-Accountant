@@ -83,7 +83,7 @@ jobs:
             pg.click('[data-act=edit-sub]'); pg.wait_for_timeout(300)
             pg.click('#seg button[data-v=in]'); pg.click('#save'); pg.wait_for_timeout(300)
             assert '500' in pg.inner_text('#app')
-            pg.screenshot(path='awad-v14.png')
+            pg.screenshot(path='/tmp/awad-v14.png')
             # back: subs -> operations -> home -> exit dialog signal
             assert pg.evaluate('window.__alshamiBack()')=='ops'
             assert 'عملية رئيسية' in pg.inner_text('#app')
@@ -98,7 +98,7 @@ jobs:
             # client card alayh/lah correct: lah=1500 under له
             assert '1,500' in pg.inner_text('#app')
             assert pg.evaluate('window.__alshamiBack()')=='exit'
-            pg.screenshot(path='awad-v14-home.png')
+            pg.screenshot(path='/tmp/awad-v14-home.png')
             assert not errs, errs
             b.close()
           print('FULL TEST PASSED v1.4')
@@ -112,8 +112,8 @@ jobs:
       - name: Build APK+AAB (icon.png, fixed key)
         run: |
           npm init -y >/dev/null; npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/app@6
-          mkdir -p www; cp index.html icon.png www/; npx cap init 'المحاسب الشخصي' com.alshami.personal --web-dir=www; npx cap add android
-          python3 tools/prepare_android.py alshami-personal 5 1.4
+          mkdir -p www; cp index.html icon.png www/; npx cap init 'المحاسب الشخصي' com.alshami.personalaccountant --web-dir=www; npx cap add android
+          python3 tools/prepare_android.py alshami-personal 5 1.4; python3 -m pip install -q pillow; python3 -c "from PIL import Image;from pathlib import Path;src=Image.open('icon.png').convert('RGBA');[(lambda d,s:(d.mkdir(parents=True,exist_ok=True),src.resize((s,s)).save(d/'ic_launcher.png'),src.resize((s,s)).save(d/'ic_launcher_round.png'),src.resize((s,s)).save(d/'ic_launcher_foreground.png')))(Path('android/app/src/main/res')/f,s) for f,s in {'mipmap-mdpi':48,'mipmap-hdpi':72,'mipmap-xhdpi':96,'mipmap-xxhdpi':144,'mipmap-xxxhdpi':192}.items()];print('icons from icon.png')"
           cd android && ./gradlew assembleRelease bundleRelease --no-daemon -q && cd ..
           cp android/app/build/outputs/apk/release/app-release.apk 'المحاسب-الشخصي-v1.4.apk'
           cp android/app/build/outputs/bundle/release/app-release.aab 'المحاسب-الشخصي-v1.4.aab'
@@ -124,14 +124,14 @@ jobs:
       - name: Release v1.4
         env: {GH_TOKEN: '${{ github.token }}'}
         run: |
-          gh release create v1.4 'المحاسب-الشخصي-v1.4.apk' 'المحاسب-الشخصي-v1.4.aab' awad-v14.png awad-v14-home.png icon.png awad-test.log awad-cert.txt --title 'المحاسب الشخصي v1.4 - عوض' --notes 'عميل ثم عمليات رئيسية، دخول الرئيسية واعتماد فرعي يؤثر فيها، المجال داخل الرئيسية والفرعية، عليه/له صحيح، تعديل الأحمر والتاريخ ووارد/منصرف، رجوع للعمليات ثم الواجهة ثم حوار الخروج، icon.png ومفتاح ثابت، اختبار كامل ناجح.' || gh release upload v1.4 'المحاسب-الشخصي-v1.4.apk' 'المحاسب-الشخصي-v1.4.aab' awad-v14.png awad-v14-home.png icon.png awad-test.log awad-cert.txt --clobber
+          gh release create v1.4 'المحاسب-الشخصي-v1.4.apk' 'المحاسب-الشخصي-v1.4.aab' /tmp/awad-v14.png /tmp/awad-v14-home.png icon.png awad-test.log awad-cert.txt --title 'المحاسب الشخصي v1.4 - عوض' --notes 'عميل ثم عمليات رئيسية، دخول الرئيسية واعتماد فرعي يؤثر فيها، المجال داخل الرئيسية والفرعية، عليه/له صحيح، تعديل الأحمر والتاريخ ووارد/منصرف، رجوع للعمليات ثم الواجهة ثم حوار الخروج، icon.png ومفتاح ثابت، اختبار كامل ناجح.' || gh release upload v1.4 'المحاسب-الشخصي-v1.4.apk' 'المحاسب-الشخصي-v1.4.aab' /tmp/awad-v14.png /tmp/awad-v14-home.png icon.png awad-test.log awad-cert.txt --clobber
       - uses: actions/upload-artifact@v4
         with:
           name: awad-v14
           path: |
             المحاسب-الشخصي-v1.4.apk
             المحاسب-الشخصي-v1.4.aab
-            awad-v14.png
-            awad-v14-home.png
+            /tmp/awad-v14.png
+            /tmp/awad-v14-home.png
             icon.png
             awad-test.log
