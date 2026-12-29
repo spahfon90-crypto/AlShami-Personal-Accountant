@@ -8,7 +8,7 @@ s=re.sub(r"versionCode\s+\d+","versionCode "+vc,s)
 s=re.sub(r"versionName\s+\"[^\"]*\"","versionName \""+vn+"\"",s)
 s=re.sub(r"(compileSdk|targetSdk)(Version)?\s+\d+",r"\1\2 35",s)
 rel="../../signing/release.jks" if "android" in str(g) else "../signing/release.jks"
-sign="signingConfigs { release { storeFile file(\""+rel+"\"); storePassword \""+pw+"\"; keyAlias \""+alias+"\"; keyPassword \""+pw+"\" } }"
+sign="signingConfigs { release { enableV1Signing true; enableV2Signing true; enableV3Signing true; storeFile file(\""+rel+"\"); storePassword \""+pw+"\"; keyAlias \""+alias+"\"; keyPassword \""+pw+"\" } }"
 if "signingConfigs" not in s: s=s.replace("buildTypes {",sign+"\n    buildTypes {",1)
 s=re.sub(r"(buildTypes\s*\{\s*release\s*\{)",r"\1\n            signingConfig signingConfigs.release",s,count=1)
 g.write_text(s)
