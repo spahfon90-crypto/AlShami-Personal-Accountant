@@ -76,7 +76,7 @@ jobs:
           npm init -y >/dev/null; npm i @capacitor/core@7 @capacitor/android@7 @capacitor/app@7 >/dev/null; npm i -D @capacitor/cli@7 >/dev/null
           npx cap add android; npx cap sync android
           python3 tools/prepare_android.py alshami-personal 10 1.5
-          mkdir -p android/app/src/main/res/drawable-nodpi; cp icon.png android/app/src/main/res/drawable-nodpi/icon.png
+          mkdir -p android/app/src/main/res/drawable-nodpi; cp icon.png android/app/src/main/res/drawable-nodpi/icon.png; cp icon.png android/app/src/main/res/drawable-nodpi/icon_round.png
           sed -i 's#@mipmap/ic_launcher#@drawable/icon#g; s#@mipmap/ic_launcher_round#@drawable/icon#g' android/app/src/main/AndroidManifest.xml
           find android/app/src/main/res -name 'ic_launcher*' -delete
           export JAVA_HOME=$JAVA_HOME_21_X64; export PATH=$JAVA_HOME/bin:$PATH; java -version
