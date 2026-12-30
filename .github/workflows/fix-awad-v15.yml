@@ -40,7 +40,7 @@ jobs:
           code=code.replace(disp,'showExit()')
           assert 'function window.' not in code and disp not in code
           exec(compile(code,'awad-patch','exec'))
-          out=open('www/index.html',encoding='utf-8').read()
+          out=open('index.html',encoding='utf-8').read()
           assert 'function showExit()' in out
           assert 'function window.' not in out and disp not in out
           assert 'txTypeToggle' in out and 'exitOverlay' in out
@@ -48,7 +48,7 @@ jobs:
           PY
           python3 - <<'PY'
           import re
-          h=open('www/index.html',encoding='utf-8').read()
+          h=open('index.html',encoding='utf-8').read()
           scripts=re.findall(r'<script[^>]*>(.*?)</script>',h,re.S)
           s=[x for x in scripts if 'txTypeToggle' in x]
           assert s; open('/tmp/check.js','w',encoding='utf-8').write(s[-1])
@@ -58,11 +58,11 @@ jobs:
       - name: Browser test exit and toggle
         run: |
           npm i -D playwright >/dev/null 2>&1; npx playwright install --with-deps chromium >/dev/null 2>&1
-          python3 -m http.server 8765 --directory www >/tmp/srv.log 2>&1 & echo $! > /tmp/srv.pid; sleep 2
+          python3 -m http.server 8765 --directory . >/tmp/srv.log 2>&1 & echo $! > /tmp/srv.pid; sleep 2
           node - <<'JS'
           const {chromium}=require('playwright');
           (async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-          await p.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});await p.waitForTimeout(800);
+          await p.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded'});await p.waitForTimeout(800);
           await p.click('#txTab');await p.waitForTimeout(500);
           const t=p.locator('#txTypeToggle');console.log('toggle visible',await t.isVisible(),'text',await t.innerText());
           if(!(await t.isVisible()))throw new Error('toggle not visible');
@@ -79,7 +79,7 @@ jobs:
         run: |
           npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 >/dev/null
           rm -rf android; npx cap add android
-          mkdir -p android/app/src/main/assets/public; cp www/index.html android/app/src/main/assets/public/index.html
+          mkdir -p android/app/src/main/assets/public; cp index.html android/app/src/main/assets/public/index.html
           python3 tools/prepare_android.py 10 '1.5'
           sed -i "s#<manifest #<manifest xmlns:tools=\"http://schemas.android.com/tools\" #; s#android:allowBackup=\"true\"#android:allowBackup=\"true\" tools:replace=\"android:allowBackup\"#" android/app/src/main/AndroidManifest.xml
           for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do mkdir -p android/app/src/main/res/drawable-$d; cp assets/icon-source.png android/app/src/main/res/drawable-$d/ic_launcher.png; cp assets/icon-source.png android/app/src/main/res/drawable-$d/ic_launcher_round.png; done
