@@ -212,18 +212,6 @@ jobs:
                   registerPlugin(FileSaverPlugin.class);
                   super.onCreate(savedInstanceState);
               }
-
-              @Override
-              public void onBackPressed() {
-                  if (getBridge() != null && getBridge().getWebView() != null) {
-                      getBridge().getWebView().evaluateJavascript(
-                          "if (window.__alshamiPhoneBack) { window.__alshamiPhoneBack(); }",
-                          null
-                      );
-                  } else {
-                      super.onBackPressed();
-                  }
-              }
           }
           JAVA
 
