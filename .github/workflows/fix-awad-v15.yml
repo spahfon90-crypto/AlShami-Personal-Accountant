@@ -63,7 +63,7 @@ jobs:
           const {chromium}=require('playwright');
           (async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
           await p.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded'});await p.waitForTimeout(1000);
-          const r=await p.evaluate(()=>{const t=document.getElementById('txTypeToggle');if(!t)return{err:'no toggle'};const st=()=>[...t.querySelectorAll('button')].map(x=>x.textContent.trim()+':'+x.className).join('|')+' kind='+(document.getElementById('kind')?.value||'');const before=st();const btn=[...t.querySelectorAll('button')].find(x=>x.textContent.includes('عليه'));if(btn)btn.click();else t.click();const after=st();let ov='no-back-fn';if(window.__alshamiBack){window.__alshamiBack();const o=document.getElementById('exitOverlay');ov=o?getComputedStyle(o).display:'missing'}return{before,after,ov}});
+          const r=await p.evaluate(()=>{const t=document.getElementById('txTypeToggle');if(!t)return{err:'no toggle'};const st=()=>t.outerHTML+' kind='+(document.getElementById('kind')?.value||'');const before=st();const kids=[...t.querySelectorAll('*')].filter(x=>x.textContent.trim()==='عليه');const btn=kids[kids.length-1];if(btn)btn.click();else t.click();const after=st();let ov='no-back-fn';if(window.__alshamiBack){window.__alshamiBack();const o=document.getElementById('exitOverlay');ov=o?getComputedStyle(o).display:'missing'}return{before,after,ov}});
           console.log('toggle/exit',JSON.stringify(r),'pageerrors',errs);
           if(r.err||r.before===r.after)throw new Error('toggle did not switch');
           if(r.ov==='none'||r.ov==='missing'||r.ov==='no-back-fn')throw new Error('exit overlay did not open: '+r.ov);
