@@ -1,0 +1,117 @@
+name: Fix Awad v1.5 exit and toggle
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/fix-awad-v15.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '20'}
+      - name: Inspect published v1.5 APK itself
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          mkdir -p /tmp/pub && gh release download v1.5 --pattern '*.apk' --dir /tmp/pub
+          PUB=$(ls /tmp/pub/*.apk | head -1); echo "PUBLISHED=$PUB"; ls -l "$PUB"
+          unzip -p "$PUB" assets/public/index.html > /tmp/pub.html
+          echo "broken-decl:"; grep -o "function window.dispatchEvent[^ {]*" /tmp/pub.html | head -2 || true
+          grep -c txTypeToggle /tmp/pub.html || true
+          keytool -printcert -jarfile "$PUB" | grep -i 'SHA256:' | head -1 | tr -d ' \t' > /tmp/pub-cert.txt; cat /tmp/pub-cert.txt
+          python3 -c "import zipfile,hashlib,sys;z=zipfile.ZipFile(sys.argv[1]);print(sorted(hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist() if 'ic_launcher' in n))" "$PUB" > /tmp/pub-icons.txt; cat /tmp/pub-icons.txt
+      - name: Apply original Awad patch with only the syntax cause fixed
+        run: |
+          python3 - <<'PY'
+          import textwrap
+          y=open('.github/workflows/awad-original-v15.yml',encoding='utf-8').read()
+          start=y.index("python3 - <<'PY'")+len("python3 - <<'PY'")
+          end=y.index('\n          PY',start)
+          code=textwrap.dedent(y[start:end])
+          broken="function window.dispatchEvent(new PopStateEvent('popstate'));window.dispatchEvent(new PopStateEvent('popstate')){"
+          assert broken in code, 'broken declaration not found in patch'
+          code=code.replace(broken,'function showExit(){')
+          disp="window.dispatchEvent(new PopStateEvent('popstate'))"
+          assert code.count(disp)>=2, code.count(disp)
+          code=code.replace(disp,'showExit()')
+          assert 'function window.' not in code and disp not in code
+          exec(compile(code,'awad-patch','exec'))
+          out=open('www/index.html',encoding='utf-8').read()
+          assert 'function showExit()' in out
+          assert 'function window.' not in out and disp not in out
+          assert 'txTypeToggle' in out and 'exitOverlay' in out
+          print('PATCH_OK showExit+toggle present, broken syntax absent')
+          PY
+          python3 - <<'PY'
+          import re
+          h=open('www/index.html',encoding='utf-8').read()
+          scripts=re.findall(r'<script[^>]*>(.*?)</script>',h,re.S)
+          s=[x for x in scripts if 'txTypeToggle' in x]
+          assert s; open('/tmp/check.js','w',encoding='utf-8').write(s[-1])
+          print('scripts',len(scripts))
+          PY
+          node --check /tmp/check.js && echo JS_SYNTAX_OK
+      - name: Browser test exit and toggle
+        run: |
+          npm i -D playwright >/dev/null 2>&1; npx playwright install --with-deps chromium >/dev/null 2>&1
+          python3 -m http.server 8765 --directory www >/tmp/srv.log 2>&1 & echo $! > /tmp/srv.pid; sleep 2
+          node - <<'JS'
+          const {chromium}=require('playwright');
+          (async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+          await p.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});await p.waitForTimeout(800);
+          await p.click('#txTab');await p.waitForTimeout(500);
+          const t=p.locator('#txTypeToggle');console.log('toggle visible',await t.isVisible(),'text',await t.innerText());
+          if(!(await t.isVisible()))throw new Error('toggle not visible');
+          const before=await t.innerText();await t.click();await p.waitForTimeout(300);const after=await t.innerText();
+          console.log('toggle before/after',before,'=>',after);if(before===after)throw new Error('toggle did not switch');
+          await p.evaluate(()=>{if(window.showScreen)showScreen('home')});await p.waitForTimeout(300);
+          await p.click('#backBtn');await p.waitForTimeout(400);
+          const ov=await p.evaluate(()=>{const o=document.getElementById('exitOverlay');return o?getComputedStyle(o).display:'missing'});
+          console.log('exitOverlay display',ov);if(ov==='none'||ov==='missing')throw new Error('exit overlay did not open');
+          console.log('pageerrors',errs);await b.close();console.log('BROWSER_TEST_OK');})().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          kill $(cat /tmp/srv.pid) || true
+      - name: Build APK same design icon and key versionCode 10
+        run: |
+          npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 >/dev/null
+          rm -rf android; npx cap add android
+          mkdir -p android/app/src/main/assets/public; cp www/index.html android/app/src/main/assets/public/index.html
+          python3 tools/prepare_android.py 10 '1.5'
+          sed -i "s#<manifest #<manifest xmlns:tools=\"http://schemas.android.com/tools\" #; s#android:allowBackup=\"true\"#android:allowBackup=\"true\" tools:replace=\"android:allowBackup\"#" android/app/src/main/AndroidManifest.xml
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do mkdir -p android/app/src/main/res/drawable-$d; cp assets/icon-source.png android/app/src/main/res/drawable-$d/ic_launcher.png; cp assets/icon-source.png android/app/src/main/res/drawable-$d/ic_launcher_round.png; done
+          sed -i 's#@mipmap/ic_launcher#@drawable/ic_launcher#g; s#@mipmap/ic_launcher_round#@drawable/ic_launcher_round#g' android/app/src/main/AndroidManifest.xml
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon
+          APK=$(find app/build/outputs/apk/release -name '*.apk' | head -1); echo "APK=$APK"; ls -l "$APK"
+          cp "$APK" ../AlShami-v1.5-fixed.apk
+      - name: Verify inside the built APK
+        run: |
+          APK=AlShami-v1.5-fixed.apk; ls -l "$APK"; sha256sum "$APK"
+          unzip -p "$APK" assets/public/index.html > /tmp/apk.html
+          grep -q 'function showExit()' /tmp/apk.html && echo APK_SHOWEXIT_OK
+          grep -q 'txTypeToggle' /tmp/apk.html && echo APK_TOGGLE_OK
+          grep -q 'exitOverlay' /tmp/apk.html && echo APK_EXIT_OK
+          if grep -q 'function window.' /tmp/apk.html; then echo BROKEN_STILL_PRESENT; exit 1; else echo APK_BROKEN_SYNTAX_ABSENT; fi
+          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | sort | tail -1); "$AAPT" dump badging "$APK" | head -3
+          "$AAPT" dump badging "$APK" | grep -q "versionCode='10'" && echo VERSIONCODE_10_OK
+          "$AAPT" dump badging "$APK" | grep -q "versionName='1.5'" && echo VERSIONNAME_1_5_OK
+          keytool -printcert -jarfile "$APK" | grep -i 'SHA256:' | head -1 | tr -d ' \t' > /tmp/new-cert.txt; cat /tmp/new-cert.txt
+          diff /tmp/pub-cert.txt /tmp/new-cert.txt && echo SAME_SIGNING_KEY_OK
+          python3 -c "import zipfile,hashlib,sys;z=zipfile.ZipFile(sys.argv[1]);print(sorted(hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist() if 'ic_launcher' in n))" "$APK" > /tmp/new-icons.txt; cat /tmp/new-icons.txt
+          python3 - <<'PY'
+          import ast
+          p=set(ast.literal_eval(open('/tmp/pub-icons.txt').read())); n=set(ast.literal_eval(open('/tmp/new-icons.txt').read()))
+          print('icon hashes common',len(p&n)); assert p&n, 'icon differs from published'
+          print('SAME_ICON_OK')
+          PY
+      - uses: actions/upload-artifact@v4
+        with: {name: AlShami-v1.5-fixed, path: AlShami-v1.5-fixed.apk}
+      - name: Publish fixed APK
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          gh release delete v1.5-fixed10 --yes --cleanup-tag 2>/dev/null || true
+          gh release create v1.5-fixed10 AlShami-v1.5-fixed.apk --title 'AlShami v1.5 fixed versionCode 10' --notes 'Fix: syntax error in exit function disabled exit and debit/credit toggle script. Same design icon and key. versionCode=10. Verified inside APK.'
