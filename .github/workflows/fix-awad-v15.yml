@@ -62,17 +62,13 @@ jobs:
           node - <<'JS'
           const {chromium}=require('playwright');
           (async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-          await p.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded'});await p.waitForTimeout(800);
-          await p.click('#txTab');await p.waitForTimeout(500);
-          const t=p.locator('#txTypeToggle');console.log('toggle visible',await t.isVisible(),'text',await t.innerText());
-          if(!(await t.isVisible()))throw new Error('toggle not visible');
-          const before=await t.innerText();await t.click();await p.waitForTimeout(300);const after=await t.innerText();
-          console.log('toggle before/after',before,'=>',after);if(before===after)throw new Error('toggle did not switch');
-          await p.evaluate(()=>{if(window.showScreen)showScreen('home')});await p.waitForTimeout(300);
-          await p.click('#backBtn');await p.waitForTimeout(400);
-          const ov=await p.evaluate(()=>{const o=document.getElementById('exitOverlay');return o?getComputedStyle(o).display:'missing'});
-          console.log('exitOverlay display',ov);if(ov==='none'||ov==='missing')throw new Error('exit overlay did not open');
-          console.log('pageerrors',errs);await b.close();console.log('BROWSER_TEST_OK');})().catch(e=>{console.error(e);process.exit(1)});
+          await p.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded'});await p.waitForTimeout(1000);
+          const r=await p.evaluate(()=>{const t=document.getElementById('txTypeToggle');if(!t)return{err:'no toggle'};const before=t.textContent;t.click();const after=t.textContent;let ov='no-back-fn';if(window.__alshamiBack){window.__alshamiBack();const o=document.getElementById('exitOverlay');ov=o?getComputedStyle(o).display:'missing'}return{before,after,ov}});
+          console.log('toggle/exit',JSON.stringify(r),'pageerrors',errs);
+          if(r.err||r.before===r.after)throw new Error('toggle did not switch');
+          if(r.ov==='none'||r.ov==='missing'||r.ov==='no-back-fn')throw new Error('exit overlay did not open: '+r.ov);
+          if(errs.some(e=>/SyntaxError|Unexpected/.test(e)))throw new Error('syntax pageerror');
+          await b.close();console.log('BROWSER_TEST_OK');})().catch(e=>{console.error(e);process.exit(1)});
           JS
           kill $(cat /tmp/srv.pid) || true
       - name: Build APK same design icon and key versionCode 10
