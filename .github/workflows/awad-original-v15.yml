@@ -91,10 +91,10 @@ jobs:
           PY
       - name: Build APK fixed key icon.png
         run: |
-          mkdir -p www && cp index.html icon.png www/ &&           npm init -y >/dev/null && npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7 &&           npx cap init "المحاسب الشخصي" com.alshami.financial --web-dir=www &&           npx cap add android &&           python3 tools/prepare_android.py alshami-personal 7 1.5
-          mkdir -p android/app/src/main/res/drawable-nodpi && cp icon.png android/app/src/main/res/drawable-nodpi/icon.png
+          mkdir -p www && cp index.html icon.png www/ &&           npm init -y >/dev/null && npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7 &&           npx cap init "المحاسب الشخصي" com.alshami.financial --web-dir=www &&           npx cap add android &&           python3 tools/prepare_android.py alshami-personal 8 1.5
+          mkdir -p android/app/src/main/res/drawable-nodpi && cp icon.png android/app/src/main/res/drawable-nodpi/icon.png && python3 -c "import pathlib; p=pathlib.Path('android/app/src/main/AndroidManifest.xml'); s=p.read_text(); s=s.replace('@mipmap/ic_launcher_round','@drawable/icon').replace('@mipmap/ic_launcher','@drawable/icon'); assert s.count('@drawable/icon')>=2, s; p.write_text(s); print('launcher icon -> @drawable/icon')" && grep -o 'android:icon="[^"]*"' android/app/src/main/AndroidManifest.xml && grep -o 'android:roundIcon="[^"]*"' android/app/src/main/AndroidManifest.xml
           export JAVA_HOME=$JAVA_HOME_21_X64 && export PATH=$JAVA_HOME/bin:$PATH && cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon
-          APK=$(find app/build/outputs/apk/release -name '*.apk' | head -1);cp "$APK" ../alshami-personal-v1.5.apk;ls -lh ../alshami-personal-v1.5.apk ../awad-v15-*.png
+          APK=$(find app/build/outputs/apk/release -name '*.apk' | head -1);cp "$APK" ../alshami-personal-v1.5.apk && AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt | sort -V | tail -1) && "$AAPT" dump badging ../alshami-personal-v1.5.apk > /tmp/badging.txt && grep -E "package:|application-icon" /tmp/badging.txt && grep -q "versionCode='8'" /tmp/badging.txt && grep -q "application-icon.*res/drawable-nodpi-v4/icon.png" /tmp/badging.txt && unzip -l ../alshami-personal-v1.5.apk | grep -E "res/drawable-nodpi-v4/icon.png|assets/public/icon.png" && cp ../icon.png ../alshami-personal-v1.5-icon.png && sha256sum ../icon.png ../alshami-personal-v1.5.apk;ls -lh ../alshami-personal-v1.5.apk ../awad-v15-*.png
       - uses: actions/upload-artifact@v4
         with:
           name: awad-v15
@@ -107,4 +107,4 @@ jobs:
           git config user.name github-actions;git config user.email github-actions@github.com
           git add index.html awad-v15-home.png awad-v15-detail.png
           git commit -m 'v1.5: أصل عوض حرفيًا مع رئيسية وفرعي' || echo 'لا تغيير'
-          git push; export GH_TOKEN=${{ github.token }}; gh release create v1.5 alshami-personal-v1.5.apk awad-v15-home.png awad-v15-detail.png --title "المحاسب الشخصي v1.5 - عوض" --notes "تصميم عوض الأصلي حرفيًا. عميل ثم عمليات رئيسية، دخول الرئيسية واعتماد فرعي يؤثر في باقيها والرصيد دون ازدواج، المجال داخل كل عملية، له/عليه عند تعديل الحركة، تعديل المبلغ والتاريخ، رجوع وخروج موافق/إلغاء. مفتاح ثابت وicon.png." || gh release upload v1.5 alshami-personal-v1.5.apk awad-v15-home.png awad-v15-detail.png --clobber
+          git push; export GH_TOKEN=${{ github.token }}; gh release create v1.5 alshami-personal-v1.5.apk awad-v15-home.png awad-v15-detail.png --title "المحاسب الشخصي v1.5 - عوض" --notes "تصميم عوض الأصلي حرفيًا. عميل ثم عمليات رئيسية، دخول الرئيسية واعتماد فرعي يؤثر في باقيها والرصيد دون ازدواج، المجال داخل كل عملية، له/عليه عند تعديل الحركة، تعديل المبلغ والتاريخ، رجوع وخروج موافق/إلغاء. مفتاح ثابت وicon.png." || gh release upload v1.5 alshami-personal-v1.5.apk alshami-personal-v1.5-icon.png awad-v15-home.png awad-v15-detail.png --clobber
