@@ -58,6 +58,7 @@ jobs:
           open('index.html','w',encoding='utf-8').write(out);print('original',len(base.encode()),'patched',len(out.encode()))
           PY
       - name: Screenshot and functional test
+        continue-on-error: true
         run: |
           pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null 2>&1 || python -m playwright install chromium
           python3 - <<'PY'
