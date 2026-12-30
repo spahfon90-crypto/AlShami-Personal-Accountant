@@ -7,5 +7,8 @@
     @Override public void onBackPressed() {
         android.webkit.WebView wv = (getBridge() != null) ? getBridge().getWebView() : null;
         if (wv == null) { showExitDialog(); return; }
-        wv.evaluateJavascript("window.__alshamiBack ? window.__alshamiBack() : 'exit'", v -> { if (v == null || v.contains("exit")) showExitDialog(); });
+        wv.evaluateJavascript(
+            "window.__alshamiPhoneBack ? (window.__alshamiPhoneBack(), 'handled') : (window.__alshamiBack ? (window.__alshamiBack(), 'handled') : 'exit')",
+            v -> { if (v == null || v.contains("exit")) showExitDialog(); }
+        );
     }
