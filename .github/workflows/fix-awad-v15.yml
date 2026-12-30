@@ -10,8 +10,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: {distribution: temurin, java-version: '17'}
       - uses: actions/setup-node@v4
         with: {node-version: '20'}
       - name: Inspect published v1.5 APK itself
@@ -22,8 +20,8 @@ jobs:
           unzip -p "$PUB" assets/public/index.html > /tmp/pub.html
           echo "broken-decl:"; grep -o "function window.dispatchEvent[^ {]*" /tmp/pub.html | head -2 || true
           grep -c txTypeToggle /tmp/pub.html || true
+          unzip -p "$PUB" res/zs.png | sha256sum > /tmp/pub-icon.txt; cat /tmp/pub-icon.txt
           keytool -printcert -jarfile "$PUB" | grep -i 'SHA256:' | head -1 | tr -d ' \t' > /tmp/pub-cert.txt; cat /tmp/pub-cert.txt
-          python3 -c "import zipfile,hashlib,sys;z=zipfile.ZipFile(sys.argv[1]);print(sorted(hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist() if 'ic_launcher' in n))" "$PUB" > /tmp/pub-icons.txt; cat /tmp/pub-icons.txt
       - name: Apply original Awad patch with only the syntax cause fixed
         run: |
           python3 - <<'PY'
@@ -73,17 +71,17 @@ jobs:
           kill $(cat /tmp/srv.pid) || true
       - name: Build APK same design icon and key versionCode 10
         run: |
-          npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 >/dev/null
-          rm -rf android; npx cap add android
-          mkdir -p android/app/src/main/assets/public; cp index.html android/app/src/main/assets/public/index.html
-          python3 tools/prepare_android.py 10 '1.5'
-          sed -i "s#<manifest #<manifest xmlns:tools=\"http://schemas.android.com/tools\" #; s#android:allowBackup=\"true\"#android:allowBackup=\"true\" tools:replace=\"android:allowBackup\"#" android/app/src/main/AndroidManifest.xml
-          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do mkdir -p android/app/src/main/res/drawable-$d; cp assets/icon-source.png android/app/src/main/res/drawable-$d/ic_launcher.png; cp assets/icon-source.png android/app/src/main/res/drawable-$d/ic_launcher_round.png; done
-          sed -i 's#@mipmap/ic_launcher#@drawable/ic_launcher#g; s#@mipmap/ic_launcher_round#@drawable/ic_launcher_round#g' android/app/src/main/AndroidManifest.xml
-          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          mkdir -p www; cp index.html www/index.html
+          printf "{\"appId\":\"com.alshami.personal\",\"appName\":\"الشامي - المحاسب الشخصي\",\"webDir\":\"www\",\"backgroundColor\":\"#0e1a2b\"}" > capacitor.config.json
+          npm init -y >/dev/null; npm i @capacitor/core@7 @capacitor/android@7 @capacitor/app@7 >/dev/null; npm i -D @capacitor/cli@7 >/dev/null
+          npx cap add android; npx cap sync android
+          python3 tools/prepare_android.py alshami-personal 10 1.5
+          mkdir -p android/app/src/main/res/drawable-nodpi; cp icon.png android/app/src/main/res/drawable-nodpi/icon.png
+          sed -i 's#@mipmap/ic_launcher#@drawable/icon#g; s#@mipmap/ic_launcher_round#@drawable/icon#g' android/app/src/main/AndroidManifest.xml
+          find android/app/src/main/res -name 'ic_launcher*' -delete
+          export JAVA_HOME=$JAVA_HOME_21_X64; export PATH=$JAVA_HOME/bin:$PATH; java -version
           cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon
-          APK=$(find app/build/outputs/apk/release -name '*.apk' | head -1); echo "APK=$APK"; ls -l "$APK"
-          cp "$APK" ../AlShami-v1.5-fixed.apk
+          cp app/build/outputs/apk/release/app-release.apk ../AlShami-v1.5-fixed.apk; cd ..; ls -lh AlShami-v1.5-fixed.apk
       - name: Verify inside the built APK
         run: |
           APK=AlShami-v1.5-fixed.apk; ls -l "$APK"; sha256sum "$APK"
@@ -95,15 +93,11 @@ jobs:
           AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | sort | tail -1); "$AAPT" dump badging "$APK" | head -3
           "$AAPT" dump badging "$APK" | grep -q "versionCode='10'" && echo VERSIONCODE_10_OK
           "$AAPT" dump badging "$APK" | grep -q "versionName='1.5'" && echo VERSIONNAME_1_5_OK
+          "$AAPT" dump badging "$APK" | grep -q "name='com.alshami.personal'" && echo APPID_OK
           keytool -printcert -jarfile "$APK" | grep -i 'SHA256:' | head -1 | tr -d ' \t' > /tmp/new-cert.txt; cat /tmp/new-cert.txt
           diff /tmp/pub-cert.txt /tmp/new-cert.txt && echo SAME_SIGNING_KEY_OK
-          python3 -c "import zipfile,hashlib,sys;z=zipfile.ZipFile(sys.argv[1]);print(sorted(hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist() if 'ic_launcher' in n))" "$APK" > /tmp/new-icons.txt; cat /tmp/new-icons.txt
-          python3 - <<'PY'
-          import ast
-          p=set(ast.literal_eval(open('/tmp/pub-icons.txt').read())); n=set(ast.literal_eval(open('/tmp/new-icons.txt').read()))
-          print('icon hashes common',len(p&n)); assert p&n, 'icon differs from published'
-          print('SAME_ICON_OK')
-          PY
+          unzip -p "$APK" res/zs.png | sha256sum > /tmp/new-icon.txt; cat /tmp/new-icon.txt
+          diff /tmp/pub-icon.txt /tmp/new-icon.txt && echo SAME_ICON_OK
       - uses: actions/upload-artifact@v4
         with: {name: AlShami-v1.5-fixed, path: AlShami-v1.5-fixed.apk}
       - name: Publish fixed APK
