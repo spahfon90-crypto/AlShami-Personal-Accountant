@@ -82,7 +82,7 @@ jobs:
            print('ACCOUNTS',pg.evaluate('JSON.stringify(accounts)'));print('SUBBAL',pg.eval_on_selector('#balance','e=>e.outerHTML'));txt=pg.inner_text('#detail');print('SUB',txt[:600]);assert pg.inner_text('#balance').strip()=='700' and '400' in txt
            pg.locator('#back').click();pg.wait_for_timeout(600)
            txt=pg.inner_text('#detail');print('AFTER BACK',txt[:800]);assert '700' in txt
-           pg.locator('#transactions').get_by_text('700',exact=True).first.click(force=True);pg.wait_for_timeout(400);pg.fill('#txAmount','1200');pg.locator('#txForm button[type=submit]').click();pg.wait_for_timeout(600)
+           pg.evaluate("document.querySelector('#transactions .txbalance').click()");pg.wait_for_timeout(400);pg.fill('#txAmount','1200');pg.locator('#txForm button[type=submit]').click();pg.wait_for_timeout(600)
            txt=pg.inner_text('#detail');print('AFTER EDIT',txt[:800]);assert '800' in txt
            pg.locator('#transactions').get_by_text('06/12/2026').first.click(force=True);pg.wait_for_timeout(400)
            assert pg.locator('#txDate').is_visible();print('DATE EDIT OK pendingType=',pg.evaluate('pendingType'));assert pg.locator('#txTypeToggle').is_visible();pg.locator('#txTypeIn').click();assert pg.evaluate('pendingType')=='in';pg.locator('#txTypeOut').click();assert pg.evaluate('pendingType')=='out';print('TOGGLE OK')
