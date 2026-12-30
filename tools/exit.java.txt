@@ -1,8 +1,8 @@
     public class ExitBridge {
-        @android.webkit.JavascriptInterface public void exit() { runOnUiThread(() -> showExitDialog()); }
+        @android.webkit.JavascriptInterface public void exit() { runOnUiThread(() -> { finishAndRemoveTask(); }); }
     }
     private void showExitDialog() {
-        new android.app.AlertDialog.Builder(this).setMessage("هل تريد الخروج؟").setPositiveButton("موافق", (d, w) -> finish()).setNegativeButton("إلغاء", null).show();
+        new android.app.AlertDialog.Builder(this).setMessage("هل تريد الخروج؟").setPositiveButton("موافق", (d, w) -> finishAndRemoveTask()).setNegativeButton("إلغاء", (d, w) -> d.dismiss()).show();
     }
     @Override public void onBackPressed() {
         android.webkit.WebView wv = (getBridge() != null) ? getBridge().getWebView() : null;
